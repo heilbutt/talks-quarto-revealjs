@@ -1,0 +1,35 @@
+/*-- scss:rules --*/
+
+// FCC additions on top of a CERN theme (see the cern-fcc-* formats): the FCC logo next to the
+// CERN one, listed in talk-brand of _extension.yml, and the ring of the FCC template.
+
+// the FCC wordmark is wide, at the height of the CERN roundel it would dominate
+.reveal .talk-title-logo img + img {
+    height: 96px;
+}
+
+.reveal .talk-footer img + img {
+    height: 22px;
+}
+
+$talk-ring-opacity: 0.1;
+@if $talk-scheme == dark {
+    $talk-ring-opacity: 0.22;
+}
+
+.reveal .slides section.talk-title::after {
+    content: "";
+    position: absolute;
+    right: -250px;
+    top: 105px;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: -1;
+    color: $talk-accent;
+    opacity: $talk-ring-opacity;
+    background: conic-gradient(from 95deg, transparent 0deg, transparent 12deg, currentColor 85deg, currentColor 360deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 30px), #000 calc(100% - 29px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 30px), #000 calc(100% - 29px));
+}

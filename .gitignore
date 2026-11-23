@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.ruff_cache/
+
+# Quarto: rendered decks are build products
+.quarto/
+**/*.quarto_ipynb
+*_files/
+*_cache/
+
+# Source material for the templates (official PowerPoint decks)
+assets/branding/
+
+# actual talks
+/talks/
+
+# demo talks built
+/demo/*.html
+/demo/*.pdf
+/demo/figures/
+/.quarto/

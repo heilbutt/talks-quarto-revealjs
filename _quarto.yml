@@ -1,0 +1,9 @@
+project:
+    type: default
+    render:
+        - "talks/**/*.qmd"
+        - "demo/*.qmd"
+
+# mandatory front matter of every talk
+filters:
+    - _extensions/_common/check.lua

@@ -1,0 +1,53 @@
+# Layout and typography shared by all talk styles; colours are added by talktools.style().
+# Sizes assume 96 px per inch, i.e. a figure of talktools.figsize(1, 1) fills the slide
+# content area (1440 x 810 px) and 13.5 pt text is 18 px on the slide.
+
+font.family: Inter, DejaVu Sans
+font.size: 13.5
+axes.titlesize: 15
+axes.titleweight: bold
+axes.titlelocation: left
+axes.titlepad: 12
+axes.labelsize: 15
+axes.labelpad: 7
+xtick.labelsize: 13.5
+ytick.labelsize: 13.5
+legend.fontsize: 13.5
+legend.frameon: False
+legend.handlelength: 1.6
+
+mathtext.fontset: custom
+mathtext.rm: Inter
+mathtext.it: Inter:italic
+mathtext.bf: Inter:bold
+mathtext.sf: Inter
+mathtext.cal: Inter:italic
+mathtext.tt: DejaVu Sans Mono
+mathtext.fallback: stixsans
+
+axes.spines.top: False
+axes.spines.right: False
+axes.linewidth: 0.9
+axes.grid: True
+axes.axisbelow: True
+grid.linewidth: 0.75
+xtick.major.size: 4.5
+ytick.major.size: 4.5
+xtick.major.width: 0.9
+ytick.major.width: 0.9
+xtick.minor.size: 2.5
+ytick.minor.size: 2.5
+xtick.major.pad: 6
+ytick.major.pad: 6
+
+lines.linewidth: 1.9
+lines.markersize: 6.5
+lines.solid_capstyle: round
+patch.linewidth: 0
+errorbar.capsize: 3
+
+figure.dpi: 96
+figure.figsize: 9.0, 5.0625
+figure.constrained_layout.use: True
+savefig.dpi: 192
+savefig.transparent: True

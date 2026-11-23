@@ -1,0 +1,82 @@
+## Text and lists
+
+A lead-in sentence that states the point of the slide in plain words.
+
+- First-level bullet with **strong** text, a [link](https://home.cern) and `inline code`
+- Use [.alert]{.alert} for emphasis, [.accent]{.accent} for the brand colour and [.muted]{.muted} for asides
+    - Second-level bullets are slightly smaller
+    - Inline maths $m_\mathrm{mash}(t) = \int_{0}^{t} \dot{m}_\mathrm{potato}(\tau)\, e^{-(t-\tau)/\tau_\mathrm{b}}\, \mathrm{d}\tau$
+
+1. Numbered lists
+2. Work the same way
+
+# A section slide
+
+## Two columns
+
+:::: {.columns}
+::: {.column width="48%"}
+### Left
+
+Columns are plain Quarto `.columns`. Text wraps inside each column.
+
+::: {.box}
+A `.box` groups a short key message on a tinted surface.
+:::
+:::
+
+::: {.column width="4%"}
+:::
+
+::: {.column width="48%"}
+### Right
+
+| Parameter | Symbol | Value |
+|:--|:-:|--:|
+| Circumference | $C$ | 23 cm |
+| Mass | $m$ | 180 g |
+| Boiling time | $t_\mathrm{b}$ | 20 min |
+
+: Table caption {tbl-colwidths="[50,20,30]"}
+:::
+::::
+
+## Maths
+
+Formulas are typeset by a bundled MathJax, so they also work without a network connection.
+
+$$
+K(T) = \frac{K_\mathrm{max}}{1 + iQ\left(\dfrac{T}{T_\mathrm{r}} - \dfrac{T_\mathrm{r}}{T}\right)}
+$$ {#eq-crispiness}
+
+@eq-crispiness is the crispiness of a roast potato around its resonant oven temperature $T_\mathrm{r}$, with peak crispiness $K_\mathrm{max}$, quality factor $Q$ and $a < b$. The imaginary part is the sogginess.
+
+$$
+\begin{aligned}
+k_\mathrm{crunch} &= \frac{1}{\pi} \int_0^\infty \mathrm{Re}\, K(T)\, h(T)\, \mathrm{d}T, &
+h(T) &= e^{-T^2 / \sigma_T^2}
+\end{aligned}
+$$
+
+## Matplotlib figure
+
+![Figure made with `talktools.use()`: fonts and colours follow the slide theme.](figures/{{< meta demo-style >}}-lines.svg)
+
+## Code
+
+```python
+import talktools
+
+talktools.use('cern-light')  # or 'cern-dark'
+fig, ax = plt.subplots(figsize=talktools.figsize(0.6, 0.55))
+ax.plot(x, y, label='potatoes')
+talktools.save(fig, 'figures/potatoes')
+```
+
+::: {.small .muted}
+A slide can drop the footer with `{footer="false"}` and set its own background with `{background-color="..."}`.
+:::
+
+## Custom background {background-color="#101010"}
+
+The footer follows the slide: it switches to its inverse colours when the background flips between light and dark.

@@ -7,7 +7,13 @@ institute: CERN
 event: "Potato Appreciation Seminar"
 date: 2026-11-19
 format: cern-fcc-light-revealjs
-demo-style: cern-light # figures: the FCC formats use the CERN colours
 ---
+
+```{python}
+#| include: false
+import talktools
+
+talktools.use('cern-light')  # the FCC formats use the CERN colours
+```
 
 {{< include _content.qmd >}}

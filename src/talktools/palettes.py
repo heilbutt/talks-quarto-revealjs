@@ -1,10 +1,7 @@
 """Colours of the talk themes.
 
-The ink colours mirror the tokens in ``_extensions/<style>/theme.scss`` (the cern-fcc-* formats reuse
-them); change them in both places.
-The ``cycle`` is the categorical colour order for plots. Each one starts from the brand hues and was
-checked against its slide background for colour-vision-deficiency separation and >= 3:1 contrast,
-so keep the order and do not cycle past the last entry.
+The ink colours mirror the tokens in `_extensions/<style>/theme.scss`, change them in both places.
+The `cycle` is the categorical color order for plots.
 """
 
 from dataclasses import dataclass

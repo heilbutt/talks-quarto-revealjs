@@ -14,11 +14,13 @@ from pathlib import Path
 
 import websocket
 
+# last line waits for plotly figures: plotted, with no asynchronous drawing step left (plotly keeps those in _promises)
 READY = """
 document.querySelectorAll('.reveal .slides .pdf-page').length > 0
   && document.fonts.status === 'loaded'
   && Array.from(document.images).every((image) => image.complete)
   && (window.MathJax === undefined || window.talkMathReady === true)
+  && Array.from(document.querySelectorAll('.plotly-graph-div')).every((plot) => plot._fullLayout && plot._promises.length === 0)
 """
 
 
@@ -71,6 +73,7 @@ def print_pdf(browser: str, html: Path, pdf: Path, timeout: float = 90) -> None:
         # a throwaway profile keeps this instance separate from a browser that is already running
         command = [browser, '--headless', '--disable-gpu', '--remote-debugging-port=0', f'--user-data-dir={profile}', 'about:blank']
         process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
         try:
             port = _wait(lambda: _debug_port(Path(profile)), 30, 'the browser to start')
             session = Session(_wait(lambda: _page_target(port), 30, 'a browser page'))

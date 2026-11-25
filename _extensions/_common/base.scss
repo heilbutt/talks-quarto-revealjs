@@ -157,6 +157,13 @@ $table-border-color: $talk-rule !default;
     font-size: 0.65em;
 }
 
+// figures of {python} cells that come as HTML (plotly) or inline SVG (pyfragments), centred like images (fig-align)
+.reveal .cell-output-markdown > svg,
+.reveal .cell-output-markdown > div:has(> .plotly-graph-div) {
+    display: block;
+    margin: 0 auto;
+}
+
 .reveal table {
     font-size: 0.8em;
     font-variant-numeric: tabular-nums;

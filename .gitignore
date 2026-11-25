@@ -22,5 +22,6 @@ assets/branding/
 # demo talks built
 /demo/*.html
 /demo/*.pdf
-/demo/figures/
+/demo/*.zip
+/demo/*/
 /.quarto/

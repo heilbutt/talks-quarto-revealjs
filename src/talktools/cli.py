@@ -1,14 +1,21 @@
 """`talk` command: live preview and final render of a talk.
 
 Run it in the directory of a talk, e.g. `uv run talk preview` and `uv run talk render`.
+For outputs, `<name>` is the name of the directory for `index.qmd`, else the name of the source file.
 """
 
 import argparse
+import contextlib
 import os
+import re
 import shutil
 import subprocess
 import sys
+import tempfile
+import zipfile
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from talktools._pdf import print_pdf
 
@@ -25,11 +32,13 @@ BROWSERS = (
     'microsoft-edge',
 )
 
-# `talk preview` renders the talk through a link of this name, which keeps its output
-# (quarto_preview.html, quarto_preview_files/) apart from the files of `talk render`.
-# Quarto names the resource directory after the source file, whatever the output is called,
-# and does not preview a file whose name starts with an underscore.
-PREVIEW = 'quarto_preview'
+# when browser opens a deck, it loads: the files of these attributes,
+# and in scripts and styles the URLs of CSS url() and @import and of module imports
+ATTRIBUTES = ('src', 'data-src', 'poster', 'data-background-image', 'data-background-video', 'data-background-iframe')
+IMPORTS = re.compile(r"""(?:url\(\s*["']?|@import\s+["']?|\bimport\b[^"';]{0,200}?["'])(https?://[^"')\s]+)""")
+
+# cells run in the Python of `talk`, also when it is started without `uv run`
+ENV = {'QUARTO_PYTHON': sys.executable, **os.environ}
 
 
 def fail(message: str):
@@ -60,29 +69,48 @@ def find_browser() -> str:
     fail('no Chromium-based browser found for the PDF export, set TALK_BROWSER to its executable or pass --no-pdf')
 
 
-def remove(path: Path) -> None:
-    if path.is_dir() and not path.is_symlink():
-        shutil.rmtree(path)
-    else:
-        path.unlink(missing_ok=True)
+class References(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.found = set()
+
+    def handle_starttag(self, tag, attrs):
+        self.found.update(value for key, value in attrs if value and (key in ATTRIBUTES or (tag, key) in (('link', 'href'), ('object', 'data'))))
+
+    def handle_data(self, data):
+        if self.lasttag in ('script', 'style'):
+            self.found.update(IMPORTS.findall(data))
+
+
+def external_references(html: Path, folder: Path | None) -> list[str]:
+    """What the deck loads from the network or from files outside its folder.
+    This keeps a talk from being standlone (nothing for single embedded HTML file)."""
+    parser = References()
+    parser.feed(html.read_text(encoding='utf-8', errors='replace'))
+    parser.close()
+    for css in folder.rglob('*.css') if folder else ():
+        parser.found.update(IMPORTS.findall(css.read_text(encoding='utf-8', errors='replace')))
+
+    def included(reference: str) -> bool:
+        if reference.startswith(('data:', 'about:', '#')):
+            return True
+        parts = urlsplit(reference)
+        if folder is None or parts.scheme or parts.netloc:
+            return False
+        file = (folder / unquote(parts.path)).resolve()
+        return file.is_relative_to(folder.resolve()) and file.exists()
+
+    return sorted(reference for reference in parser.found if not included(reference))
 
 
 def cmd_preview(args: argparse.Namespace, quarto_args: list[str]) -> None:
     qmd = find_source(args.file)
-    link = qmd.with_name(f'{PREVIEW}.qmd')
-    if link.exists() and not link.is_symlink():
-        fail(f'{link.name} is in the way, `talk preview` needs that name for itself')
-    link.unlink(missing_ok=True)
-    link.symlink_to(qmd.name)
-    process = subprocess.Popen(quarto_command('preview', link.name, *quarto_args), cwd=qmd.parent)
+    process = subprocess.Popen(quarto_command('preview', qmd.name, *quarto_args), cwd=qmd.parent, env=ENV)
     try:
         process.wait()
     except KeyboardInterrupt:
         # Ctrl-C reaches Quarto as well, let it shut down
         process.wait()
-    finally:
-        for path in (link, link.with_suffix('.html'), link.with_name(f'{PREVIEW}_files')):
-            remove(path)
     # Quarto ends with 130 on Ctrl-C, which is the regular way to stop the preview
     sys.exit(0 if process.returncode in (0, 130) else process.returncode)
 
@@ -92,33 +120,67 @@ def cmd_render(args: argparse.Namespace, quarto_args: list[str]) -> None:
     browser = find_browser() if args.pdf else None
     # index.qmd is named after its directory, so the files of different talks can be told apart
     name = qmd.parent.name if qmd.name == 'index.qmd' else qmd.stem
-    html = qmd.with_name(f'{name}.html')
-    options = ['--output', html.name]
-    if args.standalone:
-        options += ['-M', 'embed-resources:true']
-    result = subprocess.run(quarto_command('render', qmd.name, *options, *quarto_args), cwd=qmd.parent, check=False)
-    if result.returncode != 0:
-        sys.exit(result.returncode)
-    if browser:
-        pdf = html.with_suffix('.pdf')
-        print_pdf(browser, html, pdf)
-        print(f'Output created: {pdf.name}')
+    folder = qmd.with_name(name)
+    if args.folder and folder.exists() and not (folder / f'{name}.html').is_file():
+        fail(f'{folder} is in the way, it is not the output of an earlier `talk render --folder`')
+
+    def quarto_render(*options: str) -> None:
+        result = subprocess.run(quarto_command('render', qmd.name, *options, *quarto_args), cwd=qmd.parent, env=ENV, check=False)
+        if result.returncode != 0:
+            sys.exit(result.returncode)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        if args.folder or args.zip:
+            # Quarto renders next to the source and then moves the HTML, <source>_files/ and the resources it found
+            # to the output directory. The HTML gets its name there: next to the source, <name>.html
+            # may be the single HTML of another render.
+            output = f'{name}.unpacked.html'
+            quarto_render('--output', output, '--output-dir', tmp)
+            with contextlib.suppress(OSError):
+                qmd.with_name(f'{qmd.stem}_files').rmdir()  # left behind when empty
+            staged = next(Path(tmp).rglob(output))
+            html = staged.rename(staged.with_name(f'{name}.html'))
+            problems = external_references(html, html.parent)
+            if args.zip:
+                target = qmd.with_name(f'{name}.zip')
+                with zipfile.ZipFile(target, 'w', zipfile.ZIP_DEFLATED) as archive:
+                    for file in sorted(html.parent.rglob('*')):
+                        archive.write(file, Path(name, file.relative_to(html.parent)))
+            else:
+                if folder.exists():
+                    shutil.rmtree(folder)
+                shutil.move(html.parent, folder)
+                html, target = folder / html.name, folder
+            print(f'Output created: {target.name}{"/" if args.folder else ""}')
+        else:
+            html = qmd.with_name(f'{name}.html')
+            quarto_render('--output', html.name, '-M', 'embed-resources:true')
+            problems = external_references(html, None)
+        if problems:
+            print('talk: WARNING, the deck is not standalone, it loads:', *problems, sep='\n  ', file=sys.stderr)
+        if browser:
+            pdf = qmd.with_name(f'{name}.pdf')
+            print_pdf(browser, html, pdf)
+            print(f'Output created: {pdf.name}')
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog='talk',
-        description='Live preview and final render of a talk, run in the directory of the talk.',
+        description='Live preview and final render of a talk, run in the directory of the talk. <name> is the name of that directory '
+        'for index.qmd, else the name of the source file.',
         epilog='Options after `--` go to Quarto, e.g. `talk preview -- --port 4000 --no-browser`.',
     )
     commands = parser.add_subparsers(dest='command', required=True)
 
-    preview = commands.add_parser('preview', help=f'live preview in the browser, rendered to {PREVIEW}.html and {PREVIEW}_files/')
+    preview = commands.add_parser('preview', help='live preview in the browser (quarto preview)')
     preview.set_defaults(run=cmd_preview)
 
-    render = commands.add_parser('render', help='render to <directory name>.html and .pdf, self-contained')
-    render.add_argument('--no-pdf', dest='pdf', action='store_false', help='only write the HTML file')
-    render.add_argument('--no-standalone', dest='standalone', action='store_false', help='keep the resources next to the HTML file, in index_files/')
+    render = commands.add_parser('render', help='render to a single <name>.html with all resources embedded, and <name>.pdf')
+    form = render.add_mutually_exclusive_group()
+    form.add_argument('--folder', action='store_true', help='instead of the single HTML, write a folder <name>/ with the HTML and its resources')
+    form.add_argument('--zip', action='store_true', help='instead of the single HTML, write that folder as <name>.zip')
+    render.add_argument('--no-pdf', dest='pdf', action='store_false', help='skip the PDF')
     render.set_defaults(run=cmd_render)
 
     for command in (preview, render):

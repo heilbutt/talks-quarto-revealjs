@@ -12,7 +12,7 @@ To install:
 uv sync
 ```
 
-This creates `.venv` with the plotting package and Quarto itself (`quarto-cli`). Nothing is installed system-wide. (Remove the `quarto` dependency group in `pyproject.toml` if you prefer a system Quarto.)
+This creates `.venv` with the plotting package and Quarto itself (`quarto-cli`). Nothing is installed system-wide. (Jupyter, which runs the `{python}` cells, comes along with `quarto-cli`: if you prefer a system Quarto, replace `quarto-cli` by `jupyter` in the `quarto` dependency group of `pyproject.toml`.)
 
 ## Working on a talk
 
@@ -22,18 +22,21 @@ Start a new talk by copying an existing talk directory to `talks/<date>-<name>/`
 ```sh
 cd talks/2027-06-14-potato-harvest
 uv run talk preview                  # live preview in the browser, re-rendered on every save
-uv run talk render                   # -> 2027-06-14-potato-harvest.html and .pdf, both self-contained
-uv run talk render --no-pdf          # HTML only
-uv run talk render --no-standalone   # HTML plus index_files/ instead of a single file
+uv run talk render                   # -> 2027-06-14-potato-harvest.html (single file, all embedded) and .pdf
+uv run talk render --folder          # -> folder 2027-06-14-potato-harvest/ (HTML next to its resources) and .pdf
+uv run talk render --zip             # -> that folder as 2027-06-14-potato-harvest.zip, and .pdf
+uv run talk render --no-pdf          # without the PDF, also with --folder or --zip
 ```
 
 - The rendered files are named after the talk directory. Both commands take another source than
   `index.qmd` as argument, which is then rendered to files of its own name.
+- The folder of `--folder` opens in a browser as it is (`<name>/<name>.html`), the zip unpacks to it.
+  `--folder` replaces the folder of an earlier render, and stops if a folder of that name is something else.
 - The PDF has one page per slide and is printed from the HTML by a Chromium-based browser (Chrome,
   Chromium, Brave, Edge); set `TALK_BROWSER` to pick one.
-- `talk preview` renders to `quarto_preview.html` and `quarto_preview_files/` through a link
-  `quarto_preview.qmd`, and removes all three when it is stopped with Ctrl-C. It can keep running
-  during `talk render`.
+- `talk preview` is `quarto preview`, which writes `index.html` and `index_files/`. Stop it before
+  `talk render`: the render takes the files in `index_files/` with it, and the preview misses them
+  until its next re-render.
 - Options after `--` go to Quarto: `uv run talk preview -- --port 4000 --no-browser`.
 
 The front matter of a talk:
@@ -66,22 +69,33 @@ Slide conventions:
   (the footer switches between its light and dark variant automatically)
 - helper classes: `.alert`, `.accent`, `.muted`, `.small`, `.box`
 
-`demo/` is a style gallery of all four formats: `uv run python demo/make_figures.py && uv run quarto render demo`.
+`demo/` is a style gallery of all four formats: `uv run quarto render demo`.
 
 ## Plots
+
+Figures are made in `{python}` cells of the talk, run by the Python of `.venv` (`#| echo: false` hides
+the code; examples in `demo/_content.qmd`), or by scripts that save them:
 
 ```python
 import talktools
 
-talktools.use('cern-dark')  # matplotlib rcParams
+talktools.use('cern-dark')  # matplotlib and plotly defaults
 fig, ax = plt.subplots(figsize=talktools.figsize(0.8, 0.6))  # fractions of the slide area
 ...
-talktools.save(fig, 'figures/potatoes')  # -> figures/potatoes.svg
+talktools.save(fig, 'figures/potatoes')  # in a script -> figures/potatoes.svg; a cell shows the figure itself
 ```
 
 - styles: `cern-light` and `cern-dark`, also for the `cern-fcc-*` formats
 - `talktools.style(name)` returns the rcParams for `plt.rc_context(...)`, `talktools.palette(name)` the colours
-- figures are saved transparent; include them with `![Caption](figures/potatoes.svg)`
+- figures are transparent SVG, in cells as well; include saved ones with `![Caption](figures/potatoes.svg)`
+- plotly: `fig.show()` in a cell draws an interactive figure on the slide, styled by `talktools.use()`
+  (default size 864 x 486 slide pixels like a matplotlib figure, set `width` and `height` in `update_layout`).
+  The first plotly figure of a deck has to be in a cell that shows its output, plotly.js travels with it.
+  plotly.js is inlined into the deck once, which adds 4.9 MB to the HTML.
+- fragments: [pyfragments](https://github.com/maurosilber/pyfragments) reveals parts of a matplotlib figure
+  one click at a time. Give the artists `gid='.fragment-<n>'` (the legend entries too), close the figure and
+  end the cell with `pyfragments.svg.animate(fig)`, which puts it on the slide as inline SVG. The PDF shows
+  the slide once, with all fragments.
 - the colour cycles start from the brand hues and are checked for colour-blind separation and contrast
   on their slide background; they have seven entries, so facet or direct-label beyond that
 
@@ -100,7 +114,7 @@ assets/
   logos/                  CERN and FCC logos
   mathjax/                MathJax 3 single-file build (Apache 2.0)
   branding/               official PowerPoint templates, git-ignored
-src/talktools/            plotting styles and the `talk` command
+src/talktools/            plotting styles (matplotlib, plotly) and the `talk` command
 talks/<date>-<name>/      one directory per talk with its index.qmd, git-ignored
 demo/                     style gallery
 ```
@@ -114,18 +128,18 @@ size (1440 x 810 plus 10 % margin) is set in each `_extension.yml` and in `base.
 - Decks work without a network connection: fonts, logos and MathJax are all local. Formulas
   are typeset by the bundled MathJax 3 (`assets/mathjax/`, SVG output) through `_common/math.lua`
   instead of Quarto's default, which loads MathJax from a CDN. `local-mathjax: false` in a talk's
-  front matter switches back to Quarto's `html-math-method`.
-- `talk render` writes a single self-contained HTML file. With `--no-standalone` a rendered talk is
-  the HTML file plus `index_files/` and `figures/`; copy all three.
-- The repository can live in a folder synced by a cloud client (CERNBox), which then carries the
-  talks to other computers. The client has to skip hidden files, so that `.venv` and `.git` stay
-  local: run `uv sync` on every computer, and use git on one of them only. Add `quarto_preview*` to
-  the ignore list of the client.
-- Interactive plotly figures are not supported, because a page embedded with `<iframe>` does not survive
-  the single-file render. Pandoc inlines the page as a data URI but not the `plotly.min.js` it loads, and
-  with plotly.js inlined (about 5 MB) the page stays blank too: Chromium does not load a data URI above
-  2 MB into a frame. It only works with a script that unpacks the page into `srcdoc` on load, at about
-  8 MB of `index.html` per figure.
+  front matter switches back to Quarto's `html-math-method`; its `mathjax` and `katex` are then loaded
+  from a CDN when the deck opens, also in the single HTML file, and only `mathml` works offline.
+- Quarto's own plotly output loads plotly.js, MathJax, require.js and jQuery from CDNs. `talktools.use()`
+  replaces it in cells by output that carries plotly.js along (`src/talktools/_plotly.py`). Any other
+  HTML output of a cell (a pandas table, a widget) still makes Quarto add require.js and jQuery from a CDN.
+- `talk render` warns if the rendered deck is not standalone, and lists what it loads from the network
+  or from files that are not part of it: scripts, stylesheets, images, frames, media, slide backgrounds,
+  CSS fonts and imports. For the single HTML, Quarto downloads remote resources during the render and
+  embeds them, so only what it could not embed is listed (a background video is never embedded);
+  `--folder` and `--zip` list them all, and also files that are not in the folder, like an image from
+  outside the talk directory. The warning does not see what a script loads when the deck is open
+  (Quarto's MathJax and KaTeX, map tiles of plotly).
 - Logos: the CERN logo is the SVG from the CERN design guidelines site; `fcc-full-*.png` come from
   fcc.web.cern.ch, the compact `fcc-blue.png` / `fcc-white.png` from the official FCC PowerPoint template.
   Their use is subject to the respective logo guidelines.

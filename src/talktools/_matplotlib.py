@@ -17,13 +17,13 @@ SLIDE_HEIGHT = 810 / 96
 
 @cache
 def register_fonts() -> None:
-    """Make the bundled Inter font known to matplotlib, no system installation needed."""
+    """Make the bundled fonts known to matplotlib, no system installation needed."""
     for path in sorted(FONT_DIR.glob('*.ttf')):
         font_manager.fontManager.addfont(path)
 
 
 def style(name: str) -> dict:
-    """rcParams of a talk style, e.g. for ``plt.rc_context(talktools.style('cern-dark'))``."""
+    """rcParams of a talk style, e.g. for ``plt.rc_context(talktools.style('cern-light'))``."""
     p = palette(name)
     register_fonts()
     rc = dict(mpl.rc_params_from_file(BASE_STYLE, use_default_template=False))
@@ -40,7 +40,8 @@ def style(name: str) -> dict:
             'ytick.labelcolor': p.fg,
             'grid.color': p.rule,
             'figure.facecolor': p.bg,
-            'axes.facecolor': p.bg,
+            # the figure colour shows through; transparent also where savefig(transparent=True) does not apply (inline backend)
+            'axes.facecolor': 'none',
             'savefig.facecolor': p.bg,
             'legend.labelcolor': p.fg,
         }

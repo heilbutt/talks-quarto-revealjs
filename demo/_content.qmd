@@ -60,7 +60,68 @@ $$
 
 ## Matplotlib figure
 
-![Figure made with `talktools.use()`: fonts and colours follow the slide theme.](figures/{{< meta demo-style >}}-lines.svg)
+```{python}
+#| include: false
+import matplotlib.pyplot as plt
+import numpy as np
+import plotly.graph_objects as go
+from pyfragments.svg import animate
+
+temperature = np.linspace(5, 300, 600)
+# variety, resonant oven temperature, peak crispiness, quality factor
+potatoes = [('Charlotte', 60, 1.0, 12), ('Agria', 110, 0.7, 25), ('Bintje', 170, 0.5, 40), ('King Edward', 240, 0.35, 60)]
+
+
+def crispiness(t, t0, peak, q):
+    return peak / (1 + 1j * q * (t / t0 - t0 / t))
+```
+
+```{python}
+#| echo: false
+#| fig-cap: "Figure made with `talktools.use()`: fonts and colours follow the slide theme."
+fig, ax = plt.subplots(figsize=talktools.figsize(0.8, 0.62))
+for variety, t0, peak, q in potatoes:
+    ax.plot(temperature, crispiness(temperature, t0, peak, q).real, label=rf'{variety}, $T_\mathrm{{r}} = {t0}$ °C, $Q = {q}$')
+ax.set(xlabel='Oven temperature (°C)', ylabel=r'Crispiness Re $K$ (a.u.)', title='Roast potato resonances', xlim=(0, 300))
+ax.legend()
+```
+
+## Plotly figure
+
+```{python}
+#| echo: false
+fig = go.Figure()
+for variety, t0, peak, q in potatoes:
+    fig.add_scatter(x=temperature, y=crispiness(temperature, t0, peak, q).real, name=f'{variety}, <i>T</i><sub>r</sub> = {t0} °C, <i>Q</i> = {q}')
+fig.update_layout(
+    width=1152,  # slide pixels, the size of talktools.figsize(0.8, 0.62)
+    height=502,
+    title='Roast potato resonances',
+    xaxis={'title': 'Oven temperature (°C)', 'range': (0, 300)},
+    yaxis={'title': 'Crispiness Re <i>K</i> (a.u.)'},
+    legend={'x': 1, 'xanchor': 'right', 'y': 1},
+)
+fig.show()
+```
+
+Interactive: hover for values, drag to zoom, double-click to reset.
+
+## Matplotlib fragments
+
+```{python}
+#| echo: false
+fig, ax = plt.subplots(figsize=talktools.figsize(0.8, 0.62))
+for variety, t0, peak, q in potatoes:
+    ax.plot(temperature, crispiness(temperature, t0, peak, q).real, label=rf'{variety}, $T_\mathrm{{r}} = {t0}$ °C, $Q = {q}$')
+ax.set(xlabel='Oven temperature (°C)', ylabel=r'Crispiness Re $K$ (a.u.)', title='Roast potato resonances', xlim=(0, 300))
+legend = ax.legend()
+# a curve and its legend entry form fragment n, one click each
+for n, artists in enumerate(zip(ax.get_lines(), legend.get_lines(), legend.get_texts()), 1):
+    for artist in artists:
+        artist.set_gid(f'.fragment-{n}')
+plt.close(fig)  # shown by animate() as inline SVG, not by the inline backend
+animate(fig)
+```
 
 ## Code
 

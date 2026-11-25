@@ -10,6 +10,8 @@ requires-python = ">=3.10"
 dependencies = [
     "matplotlib>=3.10",
     "numpy>=2.2",
+    "plotly>=7.2.0",
+    "pyfragments>=0.5.0",
     "websocket-client>=1.8",
 ]
 
@@ -22,6 +24,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "pyrefly>=1.5.0",
     "ruff>=0.17.5",
 ]
 
@@ -38,3 +41,24 @@ line-length = 160
 
 [tool.ruff.format]
 quote-style = "single"
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # import sorting
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "SIM",  # flake8-simplify
+    "C4",   # flake8-comprehensions
+    "PT",   # pytest style
+    "NPY",  # numpy
+    "RUF",  # ruff-specific
+]
+
+[tool.pyrefly]
+project-includes = [
+    "**/*.py*",
+    "**/*.ipynb",
+]

@@ -1,15 +1,16 @@
-"""Plotting styles that match the Quarto talk formats (cern-light, cern-dark and their cern-fcc-* variants).
+"""Plotting styles that match the Quarto talk formats.
 
 Example:
 
     import talktools
 
-    talktools.use('cern-dark')  # matplotlib defaults
+    talktools.use('cern-light')  # matplotlib and plotly defaults
     fig, ax = plt.subplots(figsize=talktools.figsize(0.6, 0.55))
     ...
-    talktools.save(fig, 'figures/potatoes')  # -> figures/potatoes.svg
+    talktools.save(fig, 'figures/potatoes')  # -> figures/potatoes.svg, or let a {python} cell show it
 """
 
+import os
 from pathlib import Path
 
 import matplotlib as mpl
@@ -21,13 +22,22 @@ __all__ = ['PALETTES', 'Palette', 'figsize', 'palette', 'register_fonts', 'save'
 
 
 def use(name: str) -> Palette:
-    """Make a talk style the matplotlib default; returns its palette."""
+    """Make a talk style the matplotlib and plotly default; returns its palette."""
+    from talktools._plotly import use as use_plotly
+
     mpl.rcParams.update(style(name))
+    cell = 'QUARTO_EXECUTE_INFO' in os.environ  # in a {python} cell of a talk, not in a script or a notebook
+    if cell:
+        # figures as talktools.save() writes them. inline backend would crop and fill in the figure color
+        from matplotlib_inline.backend_inline import set_matplotlib_formats
+        set_matplotlib_formats('svg', bbox_inches=None, facecolor='none')
+    use_plotly(name, offline=cell)
     return palette(name)
 
 
 def save(fig, path: str | Path, formats: tuple[str, ...] = ('svg',), **kwargs) -> list[Path]:
-    """Save a matplotlib figure for a slide, once per entry of ``formats`` (extra keyword arguments go to ``savefig``)."""
+    """Save a matplotlib figure for a slide, once per entry of `formats`.
+    Extra keyword arguments go to `savefig`)."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     written = [path.with_suffix(f'.{fmt}') for fmt in formats]

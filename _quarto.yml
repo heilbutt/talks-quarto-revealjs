@@ -6,4 +6,4 @@ project:
 
 # mandatory front matter of every talk
 filters:
-    - _extensions/_common/check.lua
+    - _extensions/talk/check.lua

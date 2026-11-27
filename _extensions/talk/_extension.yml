@@ -1,0 +1,52 @@
+title: CERN talks
+author: Hermann Pommerenke
+version: 0.1.0
+quarto-required: ">=1.6.0"
+contributes:
+    formats:
+        # shared by the formats below; Quarto merges it into each, lists are joined
+        common:
+            theme: [default, base.scss, theme.scss]
+            filters:
+                - talk.lua
+                - path: math.lua
+                  at: post-quarto
+            template-partials: [title-slide.html]
+            # the slide is the whole 16:9 page ($talk-page-* in base.scss, which also sets margins and footer)
+            width: 1600
+            height: 900
+            margin: 0
+            center: false
+            center-title-slide: false
+            slide-level: 2
+            slide-number: false
+            controls: false
+            progress: true
+            hash: true
+            transition: none
+            navigation-mode: linear
+            menu:
+                openButton: false
+            pdf-max-pages-per-slide: 1
+            date-format: "D MMMM YYYY"
+            fig-align: center
+            code-line-numbers: false
+            # formulas are typeset by the bundled MathJax as long as this is left as it is, see math.lua
+            html-math-method: plain
+        # The formats, `talk-revealjs+cern` and `talk-revealjs+fcc` in a talk. There is no plain
+        # `revealjs` on purpose: without or with a mistyped `+name` Quarto falls back to its own
+        # revealjs, which check.lua stops for the lack of talk-brand.
+        # Logos are file names in assets/logos/, a list puts them side by side; the footer bar
+        # (logo) and the title slide (title-logo) are on the accent colour, logo-on-light is for
+        # the footer of slides with a light background colour of their own.
+        revealjs+cern:
+            talk-brand:
+                logo: cern-white.svg
+                logo-on-light: cern-blue.svg
+                title-logo: cern-white.svg
+        revealjs+fcc:
+            theme: fcc.scss
+            talk-brand:
+                logo: [cern-white.svg, fcc-white.png]
+                logo-on-light: [cern-blue.svg, fcc-blue.png]
+                title-logo: [cern-white.svg, fcc-full-white.png]

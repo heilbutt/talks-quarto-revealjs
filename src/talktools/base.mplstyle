@@ -1,6 +1,7 @@
-# Layout and typography shared by all talk styles; colours are added by talktools.style().
-# Sizes assume 96 px per inch, i.e. a figure of talktools.figsize(1, 1) fills the slide
-# content area (1440 x 810 px) and 13.5 pt text is 18 px on the slide.
+# Layout and typography of the figures; colours and the default figure size are added by
+# talktools.style(). Sizes assume 96 px per inch, i.e. a figure of talktools.figsize(1, 1)
+# fills the slide content area (SLIDE_WIDTH x SLIDE_HEIGHT in _matplotlib.py) and 13.5 pt text
+# is 18 px on the slide. The plotly template in _plotly.py repeats the font sizes in px.
 
 font.family: Inter, DejaVu Sans
 font.size: 13.5
@@ -47,7 +48,6 @@ patch.linewidth: 0
 errorbar.capsize: 3
 
 figure.dpi: 96
-figure.figsize: 9.0, 5.0625
 figure.constrained_layout.use: True
 savefig.dpi: 192
 savefig.transparent: True

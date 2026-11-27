@@ -1,0 +1,60 @@
+/*-- scss:uses --*/
+
+@use "sass:color" as talk-color;
+@use "sass:math" as talk-math;
+
+/*-- scss:rules --*/
+
+// FCC additions on top of the CERN theme (the +fcc format): the FCC logo next to the CERN one,
+// listed in talk-brand of _extension.yml, and the ring of the FCC template.
+
+// the FCC wordmark is wide, at the height of the CERN roundel it would dominate
+.reveal .talk-title-logo img + img {
+    height: 0.8 * $talk-title-logo-height;
+}
+
+// the compact FCC logo, scaled with the CERN logo (30px at 44px)
+.reveal .talk-footer img + img {
+    height: talk-math.div(30, 44) * $talk-footer-logo-height;
+}
+
+// The ring on the title slide, centred on the right margin and cut by the page edge. It is a
+// vector SVG with opaque colours (a tint of the accent background, fading to it towards the
+// lower right): masks and conic gradients come out wrong in some PDF viewers (macOS Preview).
+$talk-ring-size: 680; // px, unitless for the SVG
+$talk-ring-width: 30;
+$talk-ring-color: talk-color.mix($talk-on-accent, $talk-accent, 16%);
+
+// colour for a data URI, as rgb(): # would start the fragment
+@function talk-uri-color($color) {
+    $r: talk-math.round(talk-color.channel($color, "red", $space: rgb));
+    $g: talk-math.round(talk-color.channel($color, "green", $space: rgb));
+    $b: talk-math.round(talk-color.channel($color, "blue", $space: rgb));
+    @return "rgb(#{$r},#{$g},#{$b})";
+}
+
+$talk-ring-r: ($talk-ring-size - $talk-ring-width) * 0.5;
+$talk-ring-svg: "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 #{$talk-ring-size} #{$talk-ring-size}'%3E"
+    + "%3ClinearGradient id='g' gradientUnits='objectBoundingBox' x1='0.25' y1='0.5' x2='0.62' y2='1'%3E"
+    + "%3Cstop offset='0.3' stop-color='#{talk-uri-color($talk-ring-color)}'/%3E"
+    + "%3Cstop offset='1' stop-color='#{talk-uri-color($talk-accent)}'/%3E%3C/linearGradient%3E"
+    + "%3Ccircle cx='50%25' cy='50%25' r='#{$talk-ring-r}' fill='none' stroke='url(%23g)' stroke-width='#{$talk-ring-width}'/%3E"
+    + "%3C/svg%3E";
+
+// the ring is behind the text of the slide (z-index -1) but in front of its background, which
+// in the print view is an element of the same .pdf-page
+.reveal .slides section.talk-title {
+    isolation: isolate;
+}
+
+.reveal .slides section.talk-title::after {
+    content: "";
+    position: absolute;
+    right: $talk-margin-x - $talk-ring-size * 0.5px;
+    top: ($talk-page-height - $talk-ring-size * 1px) * 0.5;
+    width: $talk-ring-size * 1px;
+    height: $talk-ring-size * 1px;
+    pointer-events: none;
+    z-index: -1;
+    background: url("data:image/svg+xml,#{$talk-ring-svg}") no-repeat;
+}

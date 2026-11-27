@@ -10,7 +10,7 @@ A lead-in sentence that states the point of the slide in plain words.
 1. Numbered lists
 2. Work the same way
 
-# A section slide
+# Layout and maths
 
 ## Two columns
 
@@ -58,7 +58,9 @@ h(T) &= e^{-T^2 / \sigma_T^2}
 \end{aligned}
 $$
 
-## Matplotlib figure
+# Figures
+
+## Plotly figure
 
 ```{python}
 #| include: false
@@ -78,24 +80,12 @@ def crispiness(t, t0, peak, q):
 
 ```{python}
 #| echo: false
-#| fig-cap: "Figure made with `talktools.use()`: fonts and colours follow the slide theme."
-fig, ax = plt.subplots(figsize=talktools.figsize(0.8, 0.62))
-for variety, t0, peak, q in potatoes:
-    ax.plot(temperature, crispiness(temperature, t0, peak, q).real, label=rf'{variety}, $T_\mathrm{{r}} = {t0}$ °C, $Q = {q}$')
-ax.set(xlabel='Oven temperature (°C)', ylabel=r'Crispiness Re $K$ (a.u.)', title='Roast potato resonances', xlim=(0, 300))
-ax.legend()
-```
-
-## Plotly figure
-
-```{python}
-#| echo: false
 fig = go.Figure()
 for variety, t0, peak, q in potatoes:
     fig.add_scatter(x=temperature, y=crispiness(temperature, t0, peak, q).real, name=f'{variety}, <i>T</i><sub>r</sub> = {t0} °C, <i>Q</i> = {q}')
 fig.update_layout(
     width=1152,  # slide pixels, the size of talktools.figsize(0.8, 0.62)
-    height=502,
+    height=486,
     title='Roast potato resonances',
     xaxis={'title': 'Oven temperature (°C)', 'range': (0, 300)},
     yaxis={'title': 'Crispiness Re <i>K</i> (a.u.)'},
@@ -105,6 +95,20 @@ fig.show()
 ```
 
 Interactive: hover for values, drag to zoom, double-click to reset.
+
+## Matplotlib figure
+
+```{python}
+#| echo: false
+#| fig-cap: "Figure made with `talktools.use()`: fonts and colours follow the slide theme."
+fig, ax = plt.subplots(figsize=talktools.figsize(0.8, 0.62))
+for variety, t0, peak, q in potatoes:
+    ax.plot(temperature, crispiness(temperature, t0, peak, q).real, label=rf'{variety}, $T_\mathrm{{r}} = {t0}$ °C, $Q = {q}$')
+ax.set(xlabel='Oven temperature (°C)', ylabel=r'Crispiness Re $K$ (a.u.)', title='Roast potato resonances', xlim=(0, 300))
+ax.legend()
+```
+
+[Data: Roast potato trials, CERN canteen 2027]{.source}
 
 ## Matplotlib fragments
 
@@ -123,12 +127,14 @@ plt.close(fig)  # shown by animate() as inline SVG, not by the inline backend
 animate(fig)
 ```
 
+# Odds and ends
+
 ## Code
 
 ```python
 import talktools
 
-talktools.use('cern-light')  # or 'cern-dark'
+talktools.use()
 fig, ax = plt.subplots(figsize=talktools.figsize(0.6, 0.55))
 ax.plot(x, y, label='potatoes')
 talktools.save(fig, 'figures/potatoes')
@@ -136,8 +142,16 @@ talktools.save(fig, 'figures/potatoes')
 
 ::: {.small .muted}
 A slide can drop the footer with `{footer="false"}` and set its own background with `{background-color="..."}`.
+The line above each headline names the current section (`section-eyebrow: false` in the front matter turns it off),
+and `[Data: ...]{.source}` anywhere on a slide sets a source line at its bottom, like under the matplotlib figure.
 :::
 
 ## Custom background {background-color="#101010"}
 
-The footer follows the slide: it switches to its inverse colours when the background flips between light and dark.
+Text, eyebrow and sources turn white on a dark background, also a [link](https://home.cern), and `inline code`
+sits on a tint of the background. The footer bar takes the background colour of the slide.
+
+## Light background {background-color="#f6f0e4"}
+
+On a light background the text stays dark, with a [link](https://home.cern) and `inline code` as on a white slide.
+The footer changes to dark text and the coloured logos.

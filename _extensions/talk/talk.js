@@ -9,10 +9,12 @@
         const slides = deck.getSlides();
         
         function configure(footer, slide) {
+            // a slide with a background colour of its own passes it on to the bar
+            const colour = slide.getAttribute('data-background-color');
             const background = deck.getSlideBackground(slide);
-            const has = (name) => slide.classList.contains(name) || (background && background.classList.contains(name));
-            footer.classList.toggle('on-dark', has('has-dark-background'));
-            footer.classList.toggle('on-light', has('has-light-background'));
+            const light = [slide, background].some((element) => element && element.classList.contains('has-light-background'));
+            footer.style.background = colour || '';
+            footer.classList.toggle('on-light', Boolean(colour) && light);
             footer.hidden = slide.getAttribute('data-footer') === 'false';
             footer.querySelector('.talk-footer-number').textContent = slides.indexOf(slide) + 1;
         }
@@ -44,6 +46,12 @@
         };
         deck.on('slidechanged', update);
         update();
+
+        // reveal sizes stretched images when it lays out the slides, but loads images only near
+        // the current slide: one that arrives after a jump would keep the height 0 of that layout
+        deck.getSlidesElement().addEventListener('load', (event) => {
+            if (event.target.matches('img.r-stretch, img.stretch')) deck.layout();
+        }, true);
     }
     
     function start() {

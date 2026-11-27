@@ -1,0 +1,651 @@
+/*-- scss:defaults --*/
+
+// Layout and typography of the talk formats. The colour tokens ($talk-bg, -fg, -muted, -rule,
+// -surface, -heading, -accent, -accent-2) are set by theme.scss, whose defaults Quarto puts
+// before these; the other colours are derived from them.
+
+$talk-on-accent: #ffffff !default; // text on the accent colour and on dark slide backgrounds
+$talk-on-accent-muted: rgba($talk-on-accent, 0.78) !default;
+$talk-on-accent-rule: rgba($talk-on-accent, 0.28) !default;
+$talk-on-light-muted: rgba(#000000, 0.6) !default; // muted text on light custom backgrounds
+$talk-on-light-rule: rgba(#000000, 0.14) !default;
+
+$talk-heading-weight: 650 !default; // also strong text and the speaker
+$talk-semibold-weight: 600 !default; // h3, table header, eyebrow, .alert, footer names
+$talk-h1-letter-spacing: -0.03em !default; // title and section slides, tighter than the other headings
+$talk-title-logo-height: 180px !default;
+$talk-title-width: 1080px !default; // text measure of the title slide
+$talk-footer-logo-height: 44px !default;
+$talk-small-font-size: 16px !default; // eyebrow, footer
+
+// page geometry: the reveal slide is the whole page (width/height in _extension.yml, keep in sync),
+// the margins place the content area in it, the footer bar spans its bottom edge
+$talk-page-width: 1600px !default;
+$talk-page-height: 900px !default;
+$talk-margin-x: 80px !default; // left and right
+$talk-margin-top: 40px !default;
+$talk-content-height: 784px !default; // with the width, SLIDE_WIDTH/-HEIGHT in src/talktools/_matplotlib.py
+$talk-footer-padding: 8px !default; // above and below the logo in the footer bar
+
+$talk-content-width: $talk-page-width - 2 * $talk-margin-x; // 1440px
+$talk-footer-height: $talk-footer-logo-height + 2 * $talk-footer-padding; // 60px
+$talk-margin-bottom: $talk-page-height - $talk-margin-top - $talk-content-height; // 76px, the footer and 16px above it
+
+// --- Quarto / reveal variables ---
+$font-family-sans-serif: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif !default;
+$font-family-monospace: "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace !default;
+$presentation-font-size-root: 28px !default;
+$presentation-line-height: 1.4 !default;
+$presentation-block-margin: 16px !default;
+$presentation-font-smaller: 0.7 !default; // Quarto: .smaller text and the captions of stretched figures
+$talk-caption-font-size: $presentation-font-smaller * 1em !default; // captions and sources, 19.6px on a slide
+
+$body-bg: $talk-bg !default;
+$body-color: $talk-fg !default;
+$text-muted: $talk-muted !default;
+$link-color: $talk-accent !default;
+$link-color-hover: $talk-accent-2 !default;
+$selection-bg: $talk-accent !default;
+$border-color: $talk-rule !default;
+
+$presentation-heading-color: $talk-heading !default;
+$presentation-heading-font-weight: $talk-heading-weight !default;
+$presentation-heading-line-height: 1.15 !default;
+$presentation-heading-letter-spacing: -0.02em !default;
+$presentation-h1-font-size: 2.3em !default; // also the title slide; section slides are smaller
+$presentation-h2-font-size: 1.5em !default;
+$presentation-h3-font-size: 1.1em !default;
+$presentation-h4-font-size: 1em !default;
+$presentation-title-slide-text-align: left !default;
+
+$code-block-bg: $talk-surface !default;
+$code-block-border-color: transparent !default;
+$code-block-font-size: 0.72em !default;
+$code-bg: $talk-surface !default;
+$code-color: $talk-fg !default;
+$table-border-color: $talk-rule !default;
+
+// slide backgrounds other than the theme's: the title and section slides on the accent colour,
+// and custom ones. Quarto's own text, link and code colours for them are not tied to the theme.
+$dark-bg-text-color: $talk-on-accent !default;
+$dark-bg-link-color: $talk-on-accent !default; // like the text, told apart by the underline
+$dark-bg-code-color: $code-color !default; // code blocks keep their surface, inline code see rules
+$light-bg-text-color: $talk-fg !default;
+$light-bg-link-color: $link-color !default;
+$light-bg-code-color: $code-color !default;
+
+/*-- scss:rules --*/
+
+// background of the title and section slides, set by title-slide.html and talk.lua
+:root {
+    --talk-accent: #{$talk-accent};
+}
+
+// Muted text, hairlines and the tint behind inline code follow the slide background: the
+// theme's, a dark one (the title and section slides on the accent colour among them) or a
+// light custom one. reveal marks the slides of the latter two.
+.reveal {
+    --talk-muted: #{$talk-muted};
+    --talk-rule: #{$talk-rule};
+    --talk-code-bg: #{$code-bg};
+}
+
+.reveal .slides section.has-dark-background {
+    --talk-muted: #{$talk-on-accent-muted};
+    --talk-rule: #{$talk-on-accent-rule};
+    --talk-code-bg: #{rgba($talk-on-accent, 0.14)};
+}
+
+.reveal .slides section.has-light-background {
+    --talk-muted: #{$talk-on-light-muted};
+    --talk-rule: #{$talk-on-light-rule};
+    --talk-code-bg: #{rgba(#000000, 0.06)};
+}
+
+.reveal {
+    font-optical-sizing: auto;
+    font-kerning: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+// --- page geometry ---
+
+// Every slide is the page: as high, with the margins as padding. Not the stacks, in which reveal
+// wraps a level-1 section and its slides. The print view resets the padding of all slides with
+// !important, hence the second selector and ours; the height has none, reveal sets it inline
+// while it measures stretched elements. A slide without footer may take the bottom margin down
+// by setting --talk-margin-bottom.
+.reveal .slides,
+html.reveal-print .reveal .slides {
+    section:not(.stack) {
+        box-sizing: border-box;
+        height: $talk-page-height;
+        padding: $talk-margin-top $talk-margin-x var(--talk-margin-bottom, $talk-margin-bottom) !important;
+    }
+}
+
+// one print page per slide (pdf-max-pages-per-slide: 1); reveal makes them 1px short of the
+// page, which leaves a white line below slide backgrounds (Quarto does not pass on a
+// pdf-page-height-offset of 0)
+html.reveal-print .reveal .slides .pdf-page {
+    height: $talk-page-height !important;
+}
+
+// reveal stretches to the page width, keep stretched elements in the content area
+.reveal .slides .r-stretch,
+.reveal .slides .stretch {
+    max-width: 100%;
+}
+
+// a stretched image or video keeps its aspect ratio when max-width caps it; not while reveal
+// measures the rest of the slide with the element at height 0
+.reveal .slides :is(img, video):is(.r-stretch, .stretch):not([style*="height: 0px"]) {
+    height: auto !important;
+}
+
+// --- text ---
+
+.reveal h2 {
+    margin-bottom: 0.9em;
+}
+
+.reveal h3 {
+    font-weight: $talk-semibold-weight;
+    letter-spacing: -0.01em;
+    color: $talk-fg;
+    margin-top: 0.6em;
+}
+
+.reveal strong {
+    font-weight: $talk-heading-weight;
+}
+
+.reveal ul,
+.reveal ol {
+    display: block;
+    margin-left: 1.1em;
+}
+
+.reveal li {
+    margin-top: 0.3em;
+}
+
+.reveal li::marker {
+    color: $talk-accent;
+}
+
+.reveal li li {
+    font-size: 0.88em;
+}
+
+.reveal .alert {
+    color: $talk-accent-2;
+    font-weight: $talk-semibold-weight;
+}
+
+.reveal .accent {
+    color: $talk-accent;
+}
+
+.reveal .muted {
+    color: var(--talk-muted);
+}
+
+.reveal .small {
+    font-size: 0.8em;
+}
+
+.reveal .box {
+    background: $talk-surface;
+    border-radius: 12px;
+    padding: 0.7em 1em;
+
+    > :first-child {
+        margin-top: 0;
+    }
+
+    > :last-child {
+        margin-bottom: 0;
+    }
+}
+
+.reveal blockquote {
+    border-left: 3px solid $talk-accent;
+    color: var(--talk-muted);
+    box-shadow: none;
+    padding-left: 0.8em;
+}
+
+// --- figures, tables, code ---
+
+// p.caption is what Quarto writes below a stretched image
+.reveal :is(figcaption, .figure-caption, caption, p.caption) {
+    color: var(--talk-muted);
+    font-size: $talk-caption-font-size;
+}
+
+// figures of {python} cells that come as HTML (plotly) or inline SVG (pyfragments), centred like images (fig-align)
+.reveal .cell-output-markdown > svg,
+.reveal .cell-output-markdown > div:has(> .plotly-graph-div) {
+    display: block;
+    margin: 0 auto;
+}
+
+.reveal table {
+    font-variant-numeric: tabular-nums;
+
+    // the cells, not the table: its caption has the size of the figure captions
+    th,
+    td {
+        font-size: 0.8em;
+    }
+
+    th {
+        font-weight: $talk-semibold-weight;
+        color: $talk-heading;
+        border-bottom: 2px solid $talk-heading;
+    }
+
+    td {
+        border-bottom: 1px solid var(--talk-rule);
+    }
+
+    tr:last-child td {
+        border-bottom: none;
+    }
+}
+
+.reveal pre,
+.reveal div.sourceCode {
+    border-radius: 10px;
+}
+
+.reveal div.sourceCode {
+    border: none;
+}
+
+.reveal pre code {
+    padding: 0.8em 1em;
+}
+
+// inline code sits on a tint of the slide background
+.reveal :not(pre) > code {
+    border-radius: 6px;
+    padding: 0.1em 0.3em;
+    background: var(--talk-code-bg);
+}
+
+// links are underlined and take the second accent under the pointer, on every slide background
+// (Quarto fixes the hover colour on custom backgrounds); not the tabs of a tabset
+.reveal .slides a:not(.nav-link) {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.16em;
+    transition: color 0.15s;
+
+    &:hover {
+        color: $link-color-hover;
+    }
+}
+
+// On dark backgrounds, the accent colour among them, the accent and code colours do not read:
+// they give way to the text colour or its muted variant.
+.reveal .slides section.has-dark-background {
+    .accent,
+    th,
+    :not(pre) > code {
+        color: inherit;
+    }
+
+    li::marker {
+        color: var(--talk-muted);
+    }
+
+    th,
+    blockquote {
+        border-color: var(--talk-muted);
+    }
+}
+
+.reveal .progress {
+    height: 3px;
+    background: transparent;
+    // on top of the footer bar, and of the slide background where there is none
+    color: mix($talk-on-accent, $talk-accent, 55%);
+}
+
+// --- title slide ---
+
+// on the accent colour (background in title-slide.html, which makes it a dark slide for reveal);
+// no footer, so the bottom margin matches the top one
+.reveal .slides section.talk-title {
+    --talk-margin-bottom: #{$talk-margin-top};
+}
+
+// logos at the top, title in the middle, authors and occasion at the bottom
+.talk-title-inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 36px;
+}
+
+.talk-title-logo {
+    display: flex;
+    align-items: center;
+    gap: 64px;
+    line-height: 0;
+}
+
+.reveal .talk-title-logo img {
+    height: $talk-title-logo-height;
+    width: auto;
+    margin: 0;
+}
+
+// the text keeps clear of the right quarter, where the FCC ring is
+.talk-title-main,
+.talk-title-meta {
+    max-width: $talk-title-width;
+}
+
+.reveal .talk-title h1.title {
+    line-height: 1.08;
+    letter-spacing: $talk-h1-letter-spacing;
+    margin: 0;
+    text-wrap: balance;
+}
+
+.reveal .talk-title .subtitle {
+    font-size: 1.15em;
+    line-height: 1.3;
+    color: var(--talk-muted);
+    margin-top: 0.7em; // Quarto sets the one below
+    text-wrap: balance;
+}
+
+// authors in paper style: speaker bold, superscripts linking to the numbered institutes
+.reveal .talk-title-meta {
+    font-size: 0.86em;
+
+    p {
+        margin: 0;
+    }
+
+    sup {
+        font-size: 0.62em;
+        line-height: 0;
+        vertical-align: 0.62em;
+        margin-left: 0.1em;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        color: var(--talk-muted);
+    }
+}
+
+.talk-authors {
+    line-height: 1.45;
+    text-wrap: balance;
+}
+
+.talk-author {
+    white-space: nowrap;
+}
+
+.talk-name {
+    font-weight: 500;
+}
+
+.talk-authors:has(.talk-speaker) .talk-name {
+    font-weight: 400;
+}
+
+.talk-authors .talk-speaker .talk-name {
+    font-weight: $talk-heading-weight;
+}
+
+.talk-institutes {
+    padding-top: 0.3em;
+    font-size: 0.78em;
+    line-height: 1.45;
+    color: var(--talk-muted);
+    text-wrap: balance;
+}
+
+.talk-institute {
+    white-space: nowrap;
+
+    &:not(:last-child) {
+        margin-right: 1.1em;
+    }
+
+    sup {
+        margin: 0 0.15em 0 0;
+    }
+}
+
+.reveal .talk-title-meta .talk-occasion {
+    margin-top: 22px;
+    padding-top: 20px;
+    border-top: 1px solid var(--talk-rule);
+    font-size: 0.78em;
+    line-height: 1.3;
+}
+
+.talk-event {
+    font-weight: $talk-semibold-weight;
+}
+
+.talk-date {
+    color: var(--talk-muted);
+}
+
+.talk-event + .talk-date::before {
+    content: "\00b7";
+    margin: 0 0.6em;
+}
+
+// long author lists step down
+.reveal .talk-title-meta.talk-authors-many {
+    font-size: 0.76em;
+}
+
+.reveal .talk-title-meta.talk-authors-lots {
+    font-size: 0.68em;
+}
+
+// --- section slides (level-1 headings, background from talk.lua) ---
+
+.reveal .slides section.title-slide.level1 > h1 {
+    position: absolute;
+    left: $talk-margin-x;
+    bottom: 26%;
+    max-width: 0.8 * $talk-content-width;
+    margin: 0;
+    font-size: 2em;
+    letter-spacing: $talk-h1-letter-spacing;
+
+    &::before {
+        content: "";
+        display: block;
+        width: 56px;
+        height: 4px;
+        margin-bottom: 28px;
+        background: currentColor;
+        opacity: 0.55;
+    }
+}
+
+// --- section eyebrow (data-talk-eyebrow from talk.lua) ---
+
+// the title of the current section above the headline, in capitals from talk.lua; empty before
+// the first section, where the line is kept so that headlines do not move between slides
+$talk-eyebrow-line: 20px !default;
+$talk-eyebrow-gap: 12px !default; // eyebrow to headline
+
+.reveal .slides section[data-talk-eyebrow]::before {
+    content: attr(data-talk-eyebrow);
+    display: block;
+    height: $talk-eyebrow-line;
+    margin-bottom: $talk-eyebrow-gap;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: $talk-small-font-size;
+    line-height: $talk-eyebrow-line;
+    font-weight: $talk-semibold-weight;
+    letter-spacing: 0.12em;
+    color: var(--talk-muted);
+}
+
+// reveal hides the pseudo-elements of slides in the overview, keep the eyebrow
+.reveal.overview .slides section[data-talk-eyebrow]::before {
+    display: block !important;
+}
+
+// --- sources (div.talk-sources, gathered at the end of the slide by talk.lua) ---
+
+// one line at the bottom of the content area, just above the footer bar; the slide
+// takes its bottom margin up by the height of the line, so content stays clear of it
+$talk-source-line: 24px !default;
+$talk-source-gap: 8px !default; // source line to the footer bar
+$talk-source-clearance: 16px !default; // content to the source line
+$talk-source-bottom: $talk-footer-height + $talk-source-gap; // 68px
+
+// hairline between the items of the source line and of the footer bar
+@mixin talk-divider($gap) {
+    content: "";
+    display: inline-block;
+    width: 1px;
+    height: 0.95em;
+    margin: 0 $gap;
+    vertical-align: -0.12em;
+}
+
+.reveal .slides section:has(> .talk-sources) {
+    --talk-margin-bottom: #{$talk-source-bottom + $talk-source-line + $talk-source-clearance};
+}
+
+.reveal .talk-sources {
+    position: absolute;
+    left: $talk-margin-x;
+    bottom: $talk-source-bottom;
+    width: $talk-content-width;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    margin: 0;
+    color: var(--talk-muted);
+    font-size: $talk-caption-font-size;
+    line-height: $talk-source-line;
+    text-align: left;
+
+    p {
+        display: inline;
+        margin: 0;
+    }
+
+    a {
+        color: inherit;
+    }
+
+    // several sources share the line, divided like the footer items
+    > .source + .source::before {
+        @include talk-divider(12px);
+        background: var(--talk-rule);
+    }
+}
+
+// --- footer bar (built by talk.lua, placed by talk.js) ---
+
+// The bar spans the bottom edge of the page in the accent colour, with white logos and text.
+// A slide with a background colour of its own passes it on to the bar (talk.js); on a light
+// one (.on-light) the text is dark and the logos are the coloured ones.
+// It lies on the bottom edge of its parent, which is as large as the page: on screen the slides
+// element, in the print view each .pdf-page.
+.reveal .talk-footer {
+    position: absolute;
+    inset: auto 0 0;
+    height: $talk-footer-height;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    padding: 0 $talk-margin-x;
+    background: $talk-accent;
+    color: $talk-on-accent-muted;
+    font-size: $talk-small-font-size;
+    line-height: 1;
+    text-align: left;
+    white-space: nowrap;
+    pointer-events: auto;
+    z-index: 20;
+
+    &[hidden] {
+        display: none;
+    }
+
+    &.on-light {
+        color: $talk-on-light-muted;
+
+        .talk-footer-author,
+        .talk-footer-number {
+            color: $talk-fg;
+        }
+
+        .talk-footer-item + .talk-footer-item::before {
+            background: $talk-on-light-rule;
+        }
+    }
+
+    // in a window that is not 16:9 the bar runs on to the window edges; a .pdf-page clips it
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0 -10000px -10000px;
+        z-index: -1;
+        background: inherit;
+    }
+}
+
+.talk-footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-right: 28px;
+}
+
+.talk-footer:not(.on-light) .talk-footer-logo-on-light,
+.talk-footer.on-light .talk-footer-logo:not(.talk-footer-logo-on-light) {
+    display: none;
+}
+
+.reveal .talk-footer img {
+    height: $talk-footer-logo-height;
+    width: auto;
+    margin: 0;
+    max-width: none;
+    max-height: none;
+}
+
+.talk-footer-item + .talk-footer-item::before {
+    @include talk-divider(14px);
+    background: $talk-on-accent-rule;
+}
+
+.talk-footer-author,
+.talk-footer-number {
+    font-weight: $talk-semibold-weight;
+    color: $talk-on-accent;
+}
+
+.talk-footer-number {
+    margin-left: auto;
+    padding-left: 24px;
+    font-variant-numeric: tabular-nums;
+}
+
+.reveal.overview .talk-footer {
+    display: none;
+}

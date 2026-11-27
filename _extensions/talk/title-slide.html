@@ -1,0 +1,20 @@
+<section id="$idprefix$title-slide" class="talk-title" data-footer="false"$for(title-slide-attributes/pairs)$ $it.key$="$it.value$"$endfor$ data-background-color="var(--talk-accent)">
+    <div class="talk-title-inner">
+        <div class="talk-title-logo">$talk-title-logo$</div>
+        <div class="talk-title-main">
+            <h1 class="title">$title$</h1>
+$if(subtitle)$
+            <p class="subtitle">$subtitle$</p>
+$endif$
+        </div>
+        <div class="talk-title-meta$if(talk-authors-size)$ $talk-authors-size$$endif$">
+$if(talk-authors)$
+            <p class="talk-authors">$talk-authors$</p>
+$endif$
+$if(talk-institutes)$
+            <p class="talk-institutes">$talk-institutes$</p>
+$endif$
+            <p class="talk-occasion">$if(event)$<span class="talk-event">$event$</span>$endif$$if(date)$<span class="talk-date">$date$</span>$endif$</p>
+        </div>
+    </div>
+</section>

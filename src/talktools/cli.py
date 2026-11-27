@@ -46,8 +46,8 @@ def fail(message: str):
 
 
 def quarto_command(*args: str) -> list[str]:
-    # the second lookup finds the Quarto of the project environment when `talk` runs without `uv run`
-    executable = shutil.which('quarto') or shutil.which('quarto', path=str(Path(sys.executable).parent))
+    # the Quarto of the project environment, also when `talk` runs without `uv run`, else one on the PATH
+    executable = shutil.which('quarto', path=str(Path(sys.executable).parent)) or shutil.which('quarto')
     if executable is None:
         fail('quarto not found, run `uv sync` or install Quarto')
     return [executable, *args]
@@ -84,7 +84,7 @@ class References(HTMLParser):
 
 def external_references(html: Path, folder: Path | None) -> list[str]:
     """What the deck loads from the network or from files outside its folder.
-    This keeps a talk from being standlone (nothing for single embedded HTML file)."""
+    This keeps a talk from being standalone (nothing for single embedded HTML file)."""
     parser = References()
     parser.feed(html.read_text(encoding='utf-8', errors='replace'))
     parser.close()

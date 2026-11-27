@@ -4,7 +4,7 @@ Example:
 
     import talktools
 
-    talktools.use('cern-light')  # matplotlib and plotly defaults
+    talktools.use()  # matplotlib and plotly defaults in the style of the talk; in a script use('cern') or use('fcc')
     fig, ax = plt.subplots(figsize=talktools.figsize(0.6, 0.55))
     ...
     talktools.save(fig, 'figures/potatoes')  # -> figures/potatoes.svg, or let a {python} cell show it
@@ -16,15 +16,17 @@ from pathlib import Path
 import matplotlib as mpl
 
 from talktools._matplotlib import figsize, register_fonts, style
-from talktools.palettes import PALETTES, Palette, palette
+from talktools.palettes import PALETTES, Palette, current_style, palette
 
-__all__ = ['PALETTES', 'Palette', 'figsize', 'palette', 'register_fonts', 'save', 'style', 'use']
+__all__ = ['PALETTES', 'Palette', 'current_style', 'figsize', 'palette', 'register_fonts', 'save', 'style', 'use']
 
 
-def use(name: str) -> Palette:
-    """Make a talk style the matplotlib and plotly default; returns its palette."""
+def use(name: str | None = None) -> Palette:
+    """Make a talk style ('cern', 'fcc') the matplotlib and plotly default; returns its palette.
+    In a {python} cell of a talk the style follows the format of the talk, elsewhere it is 'cern'."""
     from talktools._plotly import use as use_plotly
 
+    name = name or current_style()
     mpl.rcParams.update(style(name))
     cell = 'QUARTO_EXECUTE_INFO' in os.environ  # in a {python} cell of a talk, not in a script or a notebook
     if cell:
@@ -37,7 +39,7 @@ def use(name: str) -> Palette:
 
 def save(fig, path: str | Path, formats: tuple[str, ...] = ('svg',), **kwargs) -> list[Path]:
     """Save a matplotlib figure for a slide, once per entry of `formats`.
-    Extra keyword arguments go to `savefig`)."""
+    Extra keyword arguments go to `savefig`."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     written = [path.with_suffix(f'.{fmt}') for fmt in formats]

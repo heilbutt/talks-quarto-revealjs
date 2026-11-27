@@ -28,7 +28,8 @@ dev = [
     "ruff>=0.17.5",
 ]
 
-# Quarto itself. Drop this group if you prefer system Quarto (e.g. `brew install --cask quarto`).
+# Quarto itself, which also brings Jupyter for the {python} cells. For a system Quarto
+# (e.g. `brew install --cask quarto`) replace quarto-cli by jupyter.
 quarto = [
     "quarto-cli>=1.8",
 ]

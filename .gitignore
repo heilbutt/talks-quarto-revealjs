@@ -24,4 +24,7 @@ assets/branding/
 /demo/*.pdf
 /demo/*.zip
 /demo/*/
+
 /.quarto/
+
+/.luarc.json

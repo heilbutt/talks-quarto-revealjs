@@ -1,0 +1,11 @@
+/*-- scss:defaults --*/
+
+// CERN, white background; the colours are mirrored in src/talktools/palettes.py
+$talk-bg: #ffffff;
+$talk-fg: #20242c;
+$talk-muted: #667085; // secondary text, captions
+$talk-rule: #e2e5ec; // hairlines
+$talk-surface: #f3f5fa; // code, boxes
+$talk-accent: #385cb4; // CERN blue at 80 %: links, list markers, footer bar, title and section slides
+$talk-heading: $talk-accent;
+$talk-accent-2: #e15e32; // .alert emphasis

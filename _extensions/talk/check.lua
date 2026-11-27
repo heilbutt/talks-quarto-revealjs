@@ -3,7 +3,7 @@
 -- `format`, which Quarto would otherwise render as a plain HTML page.
 
 local REQUIRED = { 'title', 'subtitle', 'author', 'event', 'date' }
-local FORMATS = 'cern-light-revealjs, cern-dark-revealjs, cern-fcc-light-revealjs, cern-fcc-dark-revealjs'
+local FORMATS = 'talk-revealjs+cern, talk-revealjs+fcc'
 
 local function Meta(meta)
     local missing = {}
@@ -11,7 +11,7 @@ local function Meta(meta)
         -- only the subtitle may be empty
         if meta[key] == nil or key ~= 'subtitle' and pandoc.utils.stringify(meta[key]) == '' then missing[#missing + 1] = key end
     end
-    -- set by the talk formats only, see _extensions/*/_extension.yml
+    -- set by the talk formats only (_extension.yml), so missing after a mistyped format as well
     if meta['talk-brand'] == nil then missing[#missing + 1] = 'format' end
     if #missing == 0 then return nil end
     local file = pandoc.path.make_relative(quarto.doc.input_file, quarto.project.directory)

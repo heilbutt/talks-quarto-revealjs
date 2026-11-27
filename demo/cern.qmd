@@ -1,0 +1,20 @@
+---
+title: "Potato budget of the canteen"
+subtitle: "Style gallery of the `talk-revealjs+cern` format"
+author: Hermann Pommerenke
+short-author: H. Pommerenke
+institute: CERN
+event: "International Potato Appreciation Conference 2027"
+short-event: "IPAC 2027"
+date: 2027-06-14
+format: talk-revealjs+cern
+---
+
+```{python}
+#| include: false
+import talktools
+
+talktools.use()  # the style of the format above
+```
+
+{{< include _content.qmd >}}

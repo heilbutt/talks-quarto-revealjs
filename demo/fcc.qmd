@@ -1,0 +1,32 @@
+---
+title: "Potato budget of the canteen"
+subtitle: "Style gallery of the `talk-revealjs+fcc` format"
+author:
+  - name: H. Pommerenke
+    speaker: true
+    affiliations: [CERN]
+  - name: R. Östi
+    affiliations: [Potato University]
+  - name: T. Artiflette
+    affiliations: [Potato University, CERN]
+  - name: G. Nocchi
+    affiliations: [CERN]
+  - name: H. Ash-Brown
+    affiliations: [University of Idaho]
+  - name: T. Ater-Tot
+    affiliations: [University of Idaho]
+short-author: H. Pommerenke et al.
+event: "International Potato Appreciation Conference 2027"
+short-event: "IPAC 2027"
+date: 2027-06-14
+format: talk-revealjs+fcc
+---
+
+```{python}
+#| include: false
+import talktools
+
+talktools.use()  # the style of the format above
+```
+
+{{< include _content.qmd >}}

@@ -1,5 +1,6 @@
 -- Typesets formulas with the bundled MathJax (assets/mathjax), so decks need no network
--- connection. Set `local-mathjax: false` in a talk to use Quarto's `html-math-method` instead.
+-- connection. A talk that sets `html-math-method` (the format leaves it at `plain`) gets
+-- Quarto's rendering of that method instead.
 --
 -- Runs after Quarto's own filters (see `at: post-quarto` in _extension.yml), so equation
 -- numbers and cross-references are already resolved.
@@ -10,7 +11,7 @@ local enabled = true
 local has_math = false
 
 local function Config(meta)
-    if meta['local-mathjax'] == false or not quarto.doc.is_format('revealjs') then enabled = false end
+    if PANDOC_WRITER_OPTIONS.html_math_method ~= 'plain' then enabled = false end
     if not enabled or meta.title == nil or meta.pagetitle ~= nil then return nil end
     -- the browser tab title is plain text, keep formulas of the title readable there
     meta.pagetitle = pandoc.utils.stringify(meta.title)

@@ -47,6 +47,6 @@ contributes:
         revealjs+fcc:
             theme: fcc.scss
             talk-brand:
-                logo: [cern-white.svg, fcc-white.png]
-                logo-on-light: [cern-blue.svg, fcc-blue.png]
-                title-logo: [cern-white.svg, fcc-full-white.png]
+                logo: [cern-white.svg, fcc-abbr-white.svg]
+                logo-on-light: [cern-blue.svg, fcc-abbr-deepblue.svg]
+                title-logo: [cern-white.svg, fcc-full-white.svg]

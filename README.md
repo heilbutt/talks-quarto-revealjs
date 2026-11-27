@@ -4,7 +4,7 @@ Infrastructure for my CERN presentations.
 
 Stack: [Quarto](https://quarto.org/), [reveal.js](https://revealjs.com/), optionally for plotting: [Matplotlib](https://matplotlib.org/), [Plotly](https://plotly.com/). Built with help from [Claude Code](https://claude.com/product/claude-code).
 
-Table of contents:
+Table of contents: <!-- Auto-generated using "Markdown All in One" Code extension -->
 - [Talks](#talks)
   - [Setup](#setup)
   - [Working on a talk](#working-on-a-talk)
@@ -271,8 +271,12 @@ demo/                           style gallery
 
 ## References
 
+Logo usage is subject to the respective logo guidelines.
+
 - CERN logo: SVG from the [CERN design guidelines](https://design-guidelines.web.cern.ch/) site
 - Large FCC logos: PNGs from [FCC website](https://fcc.web.cern.ch)
 - Compact FCC logos: from the [official FCC PowerPoint template](https://twiki.cern.ch/twiki/bin/view/FCC/TemplatesDocumentTools). The formats use the white variants 
 
-Logo usage is subject to the respective logo guidelines.
+Note on the FCC logos:
+- SVG versions traced from the original PNGs. The ring fades with the angle like CSS `conic-gradient`, not supported in SVG. Workaround: fade is a small bitmap of the gradient, cut to the ring by a clip path. All edges are vector.
+- WEBP are versions: lossless, scaled down from the originals to 300 px per inch in the PDF (96 slide pixels per inch, so 3.125 times the slide pixels).

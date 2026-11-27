@@ -11,7 +11,7 @@ local stringify = pandoc.utils.stringify
 
 local LOGOS = quarto.utils.resolve_path('../../assets/logos')
 local FONTS = '../../assets/fonts/inter'
-local MIME = { svg = 'image/svg+xml', png = 'image/png', jpg = 'image/jpeg', jpeg = 'image/jpeg' }
+local MIME = { svg = 'image/svg+xml', png = 'image/png', webp = 'image/webp', jpg = 'image/jpeg', jpeg = 'image/jpeg' }
 
 -- logos are inlined as data URIs, so decks do not depend on files outside the talk directory
 local function logo_uri(name)

@@ -1,6 +1,6 @@
-"""`talk` command: live preview and final render of a talk.
+"""`talk` command: live preview and final build of a talk.
 
-Run it in the directory of a talk, e.g. `uv run talk preview` and `uv run talk render`.
+Run it in the directory of a talk, e.g. `uv run talk preview` and `uv run talk build`.
 For outputs, `<name>` is the name of the directory for `index.qmd`, else the name of the source file.
 """
 
@@ -115,14 +115,14 @@ def cmd_preview(args: argparse.Namespace, quarto_args: list[str]) -> None:
     sys.exit(0 if process.returncode in (0, 130) else process.returncode)
 
 
-def cmd_render(args: argparse.Namespace, quarto_args: list[str]) -> None:
+def cmd_build(args: argparse.Namespace, quarto_args: list[str]) -> None:
     qmd = find_source(args.file)
     browser = find_browser() if args.pdf else None
     # index.qmd is named after its directory, so the files of different talks can be told apart
     name = qmd.parent.name if qmd.name == 'index.qmd' else qmd.stem
     folder = qmd.with_name(name)
     if args.folder and folder.exists() and not (folder / f'{name}.html').is_file():
-        fail(f'{folder} is in the way, it is not the output of an earlier `talk render --folder`')
+        fail(f'{folder} is in the way, it is not the output of an earlier `talk build --folder`')
 
     def quarto_render(*options: str) -> None:
         result = subprocess.run(quarto_command('render', qmd.name, *options, *quarto_args), cwd=qmd.parent, env=ENV, check=False)
@@ -133,7 +133,7 @@ def cmd_render(args: argparse.Namespace, quarto_args: list[str]) -> None:
         if args.folder or args.zip:
             # Quarto renders next to the source and then moves the HTML, <source>_files/ and the resources it found
             # to the output directory. The HTML gets its name there: next to the source, <name>.html
-            # may be the single HTML of another render.
+            # may be the single HTML of another build.
             output = f'{name}.unpacked.html'
             quarto_render('--output', output, '--output-dir', tmp)
             with contextlib.suppress(OSError):
@@ -167,7 +167,7 @@ def cmd_render(args: argparse.Namespace, quarto_args: list[str]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog='talk',
-        description='Live preview and final render of a talk, run in the directory of the talk. <name> is the name of that directory '
+        description='Live preview and final build of a talk, run in the directory of the talk. <name> is the name of that directory '
         'for index.qmd, else the name of the source file.',
         epilog='Options after `--` go to Quarto, e.g. `talk preview -- --port 4000 --no-browser`.',
     )
@@ -176,14 +176,14 @@ def main() -> None:
     preview = commands.add_parser('preview', help='live preview in the browser (quarto preview)')
     preview.set_defaults(run=cmd_preview)
 
-    render = commands.add_parser('render', help='render to a single <name>.html with all resources embedded, and <name>.pdf')
-    form = render.add_mutually_exclusive_group()
+    build = commands.add_parser('build', help='build a single <name>.html with all resources embedded, and <name>.pdf')
+    form = build.add_mutually_exclusive_group()
     form.add_argument('--folder', action='store_true', help='instead of the single HTML, write a folder <name>/ with the HTML and its resources')
     form.add_argument('--zip', action='store_true', help='instead of the single HTML, write that folder as <name>.zip')
-    render.add_argument('--no-pdf', dest='pdf', action='store_false', help='skip the PDF')
-    render.set_defaults(run=cmd_render)
+    build.add_argument('--no-pdf', dest='pdf', action='store_false', help='skip the PDF')
+    build.set_defaults(run=cmd_build)
 
-    for command in (preview, render):
+    for command in (preview, build):
         command.add_argument('file', nargs='?', help='source of the talk, index.qmd by default')
 
     argv, quarto_args = sys.argv[1:], []

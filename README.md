@@ -8,7 +8,7 @@ Table of contents: <!-- Auto-generated using "Markdown All in One" Code extensio
 - [Talks](#talks)
   - [Setup](#setup)
   - [Working on a talk](#working-on-a-talk)
-    - [Rendering](#rendering)
+    - [Building](#building)
     - [Previewing](#previewing)
   - [Deck and slide conventions](#deck-and-slide-conventions)
     - [Front matter](#front-matter)
@@ -52,20 +52,20 @@ or start from the front matter below. Work in that directory:
 mkdir -p talks/2027-07-14-potato-harvest
 cd talks/2027-07-14-potato-harvest
 uv run talk preview           # live preview in the browser, re-rendered on every save
-uv run talk render            # -> 2027-07-14-potato-harvest.html (single file, all embedded) and .pdf
-uv run talk render --folder   # -> folder 2027-07-14-potato-harvest/ (HTML next to its resources) and .pdf
-uv run talk render --zip      # -> that folder as 2027-07-14-potato-harvest.zip, and .pdf
-uv run talk render --no-pdf   # without the PDF, can be combined with --folder or --zip
+uv run talk build             # -> 2027-07-14-potato-harvest.html (single file, all embedded) and .pdf
+uv run talk build --folder    # -> folder 2027-07-14-potato-harvest/ (HTML next to its resources) and .pdf
+uv run talk build --zip       # -> that folder as 2027-07-14-potato-harvest.zip, and .pdf
+uv run talk build --no-pdf    # without the PDF, can be combined with --folder or --zip
 ```
 
 Options after `--` are passed to Quarto. For example: `uv run talk preview -- --port 4000 --no-browser`.
 
-### Rendering
+### Building
 
 Output is named after the talk directory by default. Both commands take another source than `index.qmd` as
   argument. The output is then named after that file.
 
-The `--folder` output opens in a browser as it is (`<name>/<name>.html`). `--folder` replaces the folder of an earlier render and stops if the name is taken by something else.
+The `--folder` output opens in a browser as it is (`<name>/<name>.html`). `--folder` replaces the folder of an earlier build and stops if the name is taken by something else.
 
 The `--zip` output is a compressed version of the `--folder` output.
 
@@ -73,7 +73,7 @@ The PDF has one page per slide, printed from the HTML by a Chromium-based browse
 
 ### Previewing
 
-`talk preview` is a thin wrapper around `quarto preview`, which writes `index.html` and `index_files/`. Stop it before `talk render` to avoid conflicts.
+`talk preview` is a thin wrapper around `quarto preview`, which writes `index.html` and `index_files/`. Stop it before `talk build` to avoid conflicts.
 
 ## Deck and slide conventions
 
@@ -269,7 +269,7 @@ demo/                           style gallery
 - Fonts, logos and MathJax are local.
 - Formulas are typeset by the bundled MathJax 3 (`assets/mathjax/`, SVG output) through `math.lua`. Setting `html-math-method` in the front matter switches to Quarto's rendering of that method; `mathjax` and `katex` then load from a CDN when the deck opens, and only `mathml` works offline.
 - Quarto's own plotly output loads plotly.js, MathJax, require.js and jQuery from CDNs. `talktools.use()` replaces it in cells by output that carries plotly.js along (`src/talktools/_plotly.py`). Other HTML output of a cell (e.g. pandas table, widgets) still makes Quarto add require.js and jQuery from a CDN.
-- `talk render` warns if the deck is not standalone and lists what it loads from a CDN: scripts, stylesheets, images, frames, media, slide backgrounds, CSS fonts and imports.
+- `talk build` warns if the deck is not standalone and lists what it loads from a CDN: scripts, stylesheets, images, frames, media, slide backgrounds, CSS fonts and imports.
     - Single HTML: Quarto embeds remote resources during the render, so only what it could not embed is listed (e.g. a background video is never embedded).
     - `--folder` and `--zip`: all remote resources and files outside the folder are listed.
     - Not seen: what a script loads once the deck is open (e.g. Quarto's MathJax and KaTeX, plotly map tiles).

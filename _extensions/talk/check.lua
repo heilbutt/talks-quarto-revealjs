@@ -2,14 +2,13 @@
 -- of the project (see _quarto.yml), not only the talk formats, so it also catches a missing
 -- `format`, which Quarto would otherwise render as a plain HTML page.
 
-local REQUIRED = { 'title', 'subtitle', 'author', 'event', 'date' }
-local FORMATS = 'talk-revealjs+cern, talk-revealjs+fcc'
+local REQUIRED = { 'title', 'author', 'date' }
+local FORMATS = 'talk-revealjs+cern, talk-revealjs+fcc, talk-revealjs+ycc'
 
 local function Meta(meta)
     local missing = {}
     for _, key in ipairs(REQUIRED) do
-        -- only the subtitle may be empty
-        if meta[key] == nil or key ~= 'subtitle' and pandoc.utils.stringify(meta[key]) == '' then missing[#missing + 1] = key end
+        if meta[key] == nil or pandoc.utils.stringify(meta[key]) == '' then missing[#missing + 1] = key end
     end
     -- set by the talk formats only (_extension.yml), so missing after a mistyped format as well
     if meta['talk-brand'] == nil then missing[#missing + 1] = 'format' end
@@ -17,7 +16,7 @@ local function Meta(meta)
     local file = pandoc.path.make_relative(quarto.doc.input_file, quarto.project.directory)
     -- stdout, because Quarto repeats whatever a failed pandoc run wrote to stderr
     io.stdout:write(file .. ' lacks front matter: ' .. table.concat(missing, ', ') .. '\n'
-        .. '  every talk needs title, subtitle (subtitle: "" for none), author, event, date and format,\n'
+        .. '  every talk needs title, author, date and format,\n'
         .. '  where format is one of ' .. FORMATS .. '\n')
     os.exit(1)
 end

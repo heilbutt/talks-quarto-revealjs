@@ -4,7 +4,7 @@ Example:
 
     import talktools
 
-    talktools.use()  # matplotlib and plotly defaults in the style of the talk; in a script use('cern') or use('fcc')
+    talktools.use()  # matplotlib and plotly defaults in the style of the talk; in a script use('cern'), use('fcc') or use('ycc')
     fig, ax = plt.subplots(figsize=talktools.figsize(0.6, 0.55))
     ...
     talktools.save(fig, 'figures/potatoes')  # -> figures/potatoes.svg, or let a {python} cell show it
@@ -22,7 +22,7 @@ __all__ = ['PALETTES', 'Palette', 'current_style', 'figsize', 'palette', 'regist
 
 
 def use(name: str | None = None) -> Palette:
-    """Make a talk style ('cern', 'fcc') the matplotlib and plotly default; returns its palette.
+    """Make a talk style ('cern', 'fcc', 'ycc') the matplotlib and plotly default; returns its palette.
     In a {python} cell of a talk the style follows the format of the talk, elsewhere it is 'cern'."""
     from talktools._plotly import use as use_plotly
 

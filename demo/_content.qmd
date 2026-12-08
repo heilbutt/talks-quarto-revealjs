@@ -141,7 +141,8 @@ talktools.save(fig, 'figures/potatoes')
 ```
 
 ::: {.small .muted}
-A slide can drop the footer with `{footer="false"}` and set its own background with `{background-color="..."}`.
+A slide can drop the footer with `{footer="false"}`, the corner logo of the `+ycc` format with `{logo="false"}`,
+and set its own background with `{background-color="..."}`.
 The line above each headline names the current section (`section-eyebrow: false` in the front matter turns it off),
 and `[Data: ...]{.source}` anywhere on a slide sets a source line at its bottom, like under the matplotlib figure.
 :::
@@ -154,4 +155,4 @@ sits on a tint of the background. The footer bar takes the background colour of 
 ## Light background {background-color="#f6f0e4"}
 
 On a light background the text stays dark, with a [link](https://home.cern) and `inline code` as on a white slide.
-The footer changes to dark text and the coloured logos.
+The footer changes to dark text and, where it has logos, to the coloured ones.

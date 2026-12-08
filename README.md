@@ -1,6 +1,6 @@
 # Talks
 
-Infrastructure for my CERN presentations.
+Infrastructure for my CERN, FCC and Yachting Club CERN presentations.
 
 Stack: [Quarto](https://quarto.org/), [reveal.js](https://revealjs.com/), optionally for plotting: [Matplotlib](https://matplotlib.org/), [Plotly](https://plotly.com/). Built with help from [Claude Code](https://claude.com/product/claude-code).
 
@@ -16,7 +16,7 @@ Table of contents: <!-- Auto-generated using "Markdown All in One" Code extensio
     - [Slide title](#slide-title)
     - [Sections and eyebrows](#sections-and-eyebrows)
     - [Sources](#sources)
-    - [Hide footer](#hide-footer)
+    - [Hide footer or logo](#hide-footer-or-logo)
     - [Custom background](#custom-background)
     - [Other formatting](#other-formatting)
   - [Slide layout](#slide-layout)
@@ -77,28 +77,30 @@ The PDF has one page per slide, printed from the HTML by a Chromium-based browse
 
 ## Deck and slide conventions
 
-`demo/` is a style gallery of both formats: `uv run quarto render demo`.
+`demo/` is a style gallery of the formats: `uv run quarto render demo`.
 
 ### Front matter
 
 ```yaml
 ---
 title: "Potato budget of the canteen"
-subtitle: ""                                                # may be empty but must be defined
+subtitle: "How many potatoes are enough?"                   # optional, title slide
 author: Hermann Pommerenke
 short-author: H. Pommerenke                                 # optional, footer
 institute: CERN                                             # optional, title slide
-event: "International Potato Appreciation Conference 2027"  # title slide and footer
-short-event: "IPAC 2027"                                    # optional, footer only
+event: "International Potato Appreciation Conference 2027"  # optional, title slide and footer
+short-event: "IPAC 2027"                                    # optional, footer instead of event
 date: 2027-06-14
-format: talk-revealjs+fcc                                   # talk-revealjs+cern | talk-revealjs+fcc
+format: talk-revealjs+fcc                                   # talk-revealjs+cern | talk-revealjs+fcc | talk-revealjs+ycc
 ---
 ```
 
-- `title`, `subtitle`, `author`, `event`, `date` and `format` are mandatory. The render stops with a list of the missing properties or when the format is mistyped (`_extensions/talk/check.lua`).
-- The footer bar shows logo, author, event, date and slide number.
-- Title slide, section slides, and the footer bar are on the accent colour with white logos.
+- `title`, `author`, `date` and `format` are mandatory. The render stops with a list of the missing properties or when the format is mistyped (`_extensions/talk/check.lua`).
+- Everything else is optional. What is left out (or left empty) is not shown, the rest of the layout stays as it is.
+- The footer bar shows logo (not `+ycc`), author, event (if there is one), date and slide number.
+- `+cern` format: title slide, section slides, and the footer bar are on the accent colour with white logos.
 - `+fcc` format is the same as `+cern` format plus the FCC logo (title slide and footer) and the ring on the title slide.
+- `+ycc` format (Yachting Club CERN) has the colours and layout of the `+cern` format, with white title and section slides for the red logo. The footer bar has no logo: the YCC logo is in the top right corner of every slide but the title slide, next to the headline.
 
 ### Several authors and affiliations
 
@@ -127,9 +129,9 @@ short-author: H. Pommerenke et al.    # optional, the footer otherwise names the
 
 ### Sections and eyebrows
 
-`# Section` (level 1 heading) starts a section and inserts a section slide on the accent color.
+`# Section` (level 1 heading) starts a section and inserts a section slide on the accent color (`+ycc`: white, with footer bar and logo).
 
-The title of the current `# Section` is placed above headline of its slides. Before the first section the line stays empty, so headlines do not jump. A deck without sections has no eyebrows and no space is reserved.
+The title of the current `# Section` is placed above headline of its slides. Before the first section the line stays empty, so headlines do not jump. A deck without sections has no eyebrows and no space is reserved (`+ycc`: the space is kept, so the content starts below the logo).
 
 Switch off eyebrows completely with `section-eyebrow: false`.
 
@@ -137,9 +139,11 @@ Switch off eyebrows completely with `section-eyebrow: false`.
 
 `[Image: Mashing Collaboration, CERN]{.source}` (or a `::: {.source}` block) anywhere on a slide puts the text, as written, in muted type of figure caption size above the footer. Several sources share the line.
 
-### Hide footer
+### Hide footer or logo
 
-Use `{footer="false"}` on a heading.
+Use `{footer="false"}` on a heading to drop the footer bar, `{logo="false"}` to drop the logo in the corner (`+ycc`).
+
+The headline keeps its place and width without the logo. A slide without headline has no such clearance: its content starts beside the logo.
 
 ### Custom background
 
@@ -188,6 +192,7 @@ The slide is the whole 16:9 page, 1600 x 900 px, also in the PDF. All lengths in
 - Eyebrow and footer both have 16 px font size(`$talk-small-font-size`).
 - Sources and all captions both vae (about) 20 px (`$talk-caption-font-size`).
 - Footer bar spans the page width. In a window that is not 16:9 it runs on to the window edges.
+- `+ycc`: the footer bar has no logo but keeps its height. The logo in the corner is 135 px high (15 % of the page, `$talk-slide-logo-height`), 20 px from the top and 40 px from the right edge, so it ends at 155, just above the content below a one-line headline. Eyebrow and headline end 24 px left of it.
 - Ritle slide has no footer and a 40 px margin at the bottom as well.
 
 To modify the dimensions:
@@ -206,7 +211,7 @@ To change the look:
 
 Figures can be made directly in `{python}` cells of the talk. They are run by the Python in `.venv` (`#| echo: false` hides the code, examples in `demo/_content.qmd`). Alternatively, import `talktools` into scripts to save them in matching style.
 
-- Styles are named like the formats, `cern` and `fcc` (same colors).
+- Styles are named like the formats, `cern`, `fcc` and `ycc` (same colors).
 - In a cell within a `.qmd` file, `talktools.use()` automatically uses the style of the talk.
 - In a script specify the format: `talktools.use('fcc')`.
 - Color cycle starts from the brand hues and is checked for colour-blind separation and contrast on the slide background. It has seven entries, so facet or label directly beyond that.
@@ -246,13 +251,13 @@ _extensions/talk/               one extension with formats and styles
   _extension.yml                reveal options shared by the formats, per-format the logos
   theme.scss, base.scss         color tokens, layout, typography
   fcc.scss                      FCC logo sizes and the decorative ring
-  talk.lua, talk.js             footer, title fields, section slides, eyebrow, sources
+  talk.lua, talk.js             footer, slide logo, title fields, section slides, eyebrow, sources
   title-slide.html              title slide template
   math.lua, mathjax-config.js   formulas with the bundled MathJax
   check.lua                     front-matter check (project filter)
 assets/
   fonts/inter/                  Inter font (OFL), used by the slides and matplotlib
-  logos/                        CERN and FCC logos
+  logos/                        CERN, FCC and YCC logos
   mathjax/                      MathJax 3 single-file build (Apache 2.0)
 src/talktools/                  plotting styles (matplotlib, plotly), and `talk` command
 talks/<date>-<name>/            one directory per talk with its index.qmd, git-ignored
@@ -276,6 +281,7 @@ Logo usage is subject to the respective logo guidelines.
 - CERN logo: SVG from the [CERN design guidelines](https://design-guidelines.web.cern.ch/) site
 - Large FCC logos: PNGs from [FCC website](https://fcc.web.cern.ch)
 - Compact FCC logos: from the [official FCC PowerPoint template](https://twiki.cern.ch/twiki/bin/view/FCC/TemplatesDocumentTools). The formats use the white variants 
+- YCC logo: PNG of the Yachting Club CERN roundel, 649 x 649 px
 
 Note on the FCC logos:
 - SVG versions traced from the original PNGs. The ring fades with the angle like CSS `conic-gradient`, not supported in SVG. Workaround: fade is a small bitmap of the gradient, cut to the ring by a clip path. All edges are vector.

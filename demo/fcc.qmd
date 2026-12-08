@@ -1,10 +1,10 @@
 ---
 title: "Potato budget of the canteen"
-subtitle: "Style gallery of the `talk-revealjs+fcc` format"
+subtitle: "Style gallery of the `talk-revealjs+fcc` format"   # optional
 author:
   - name: H. Pommerenke
-    speaker: true
-    affiliations: [CERN]
+    speaker: true                                           # optional, bold on the title slide, named in the footer
+    affiliations: [CERN]                                    # optional, title slide
   - name: R. Östi
     affiliations: [Potato University]
   - name: T. Artiflette
@@ -15,9 +15,9 @@ author:
     affiliations: [University of Idaho]
   - name: T. Ater-Tot
     affiliations: [University of Idaho]
-short-author: H. Pommerenke et al.
-event: "International Potato Appreciation Conference 2027"
-short-event: "IPAC 2027"
+short-author: H. Pommerenke et al.                          # optional, footer
+event: "International Potato Appreciation Conference 2027"  # optional, title slide and footer
+short-event: "IPAC 2027"                                    # optional, footer instead of event
 date: 2027-06-14
 format: talk-revealjs+fcc
 ---

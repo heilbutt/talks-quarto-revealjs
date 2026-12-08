@@ -1,11 +1,11 @@
 ---
 title: "Potato budget of the canteen"
-subtitle: "Style gallery of the `talk-revealjs+cern` format"
+subtitle: "Style gallery of the `talk-revealjs+cern` format"  # optional
 author: Hermann Pommerenke
-short-author: H. Pommerenke
-institute: CERN
-event: "International Potato Appreciation Conference 2027"
-short-event: "IPAC 2027"
+short-author: H. Pommerenke                                 # optional, footer
+institute: CERN                                             # optional, title slide
+event: "International Potato Appreciation Conference 2027"  # optional, title slide and footer
+short-event: "IPAC 2027"                                    # optional, footer instead of event
 date: 2027-06-14
 format: talk-revealjs+cern
 ---

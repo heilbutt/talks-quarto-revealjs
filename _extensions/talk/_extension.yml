@@ -33,12 +33,15 @@ contributes:
             code-line-numbers: false
             # formulas are typeset by the bundled MathJax as long as this is left as it is, see math.lua
             html-math-method: plain
-        # The formats, `talk-revealjs+cern` and `talk-revealjs+fcc` in a talk. There is no plain
-        # `revealjs` on purpose: without or with a mistyped `+name` Quarto falls back to its own
-        # revealjs, which check.lua stops for the lack of talk-brand.
-        # Logos are file names in assets/logos/, a list puts them side by side; the footer bar
-        # (logo) and the title slide (title-logo) are on the accent colour, logo-on-light is for
-        # the footer of slides with a light background colour of their own.
+        # The formats, `talk-revealjs+cern`, `talk-revealjs+fcc` and `talk-revealjs+ycc` in a talk.
+        # There is no plain `revealjs` on purpose: without or with a mistyped `+name` Quarto falls
+        # back to its own revealjs, which check.lua stops for the lack of talk-brand.
+        # Logos are file names in assets/logos/, a list puts them side by side, and all are
+        # optional: logo is for the footer bar, which is on the accent colour, logo-on-light for
+        # the footer of slides with a light background colour of their own, title-logo for the
+        # title slide, slide-logo for the top right corner of every slide but the title slide.
+        # The title and section slides are on the accent colour as well, with
+        # title-on-accent: false they stay on the slide background.
         revealjs+cern:
             talk-brand:
                 logo: cern-white.svg
@@ -50,3 +53,8 @@ contributes:
                 logo: [cern-white.svg, fcc-abbr-white.svg]
                 logo-on-light: [cern-blue.svg, fcc-abbr-deepblue.svg]
                 title-logo: [cern-white.svg, fcc-full-white.svg]
+        revealjs+ycc:
+            talk-brand:
+                slide-logo: ycc.png
+                title-logo: ycc.png
+                title-on-accent: false

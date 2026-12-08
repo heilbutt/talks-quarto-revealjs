@@ -1,7 +1,7 @@
 """Colours of the talk formats.
 
 A style is named like the format it belongs to: `cern` for `talk-revealjs+cern`, `fcc` for
-`talk-revealjs+fcc` (see `_extensions/talk/_extension.yml`). The ink colours mirror the tokens in
+`talk-revealjs+fcc`, `ycc` for `talk-revealjs+ycc` (see `_extensions/talk/_extension.yml`). The ink colours mirror the tokens in
 `_extensions/talk/theme.scss`, change them in both places. The `cycle` is the categorical colour
 order for plots.
 """
@@ -37,8 +37,8 @@ CERN = Palette(
     cycle=('#1347b5', '#e05d31', '#019eaf', '#7b3072', '#c28409', '#db7099', '#038002'),
 )
 
-# one per format; the FCC format shares the theme of the CERN one
-PALETTES = {'cern': CERN, 'fcc': CERN}
+# one per format; the FCC and YCC formats share the theme of the CERN one
+PALETTES = {'cern': CERN, 'fcc': CERN, 'ycc': CERN}
 DEFAULT = 'cern'
 
 
@@ -58,7 +58,7 @@ def current_style() -> str:
 
 
 def palette(style: str | None = None) -> Palette:
-    """Return the palette of a style ('cern', 'fcc'), by default of the talk that is being rendered."""
+    """Return the palette of a style ('cern', 'fcc', 'ycc'), by default of the talk that is being rendered."""
     style = style or current_style()
     try:
         return PALETTES[style]

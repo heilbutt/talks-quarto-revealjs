@@ -1,7 +1,7 @@
 [project]
 name = "talktools"
 version = "0.1.0"
-description = "Shared Quarto/reveal.js templates and plotting styles for my CERN and FCC talks"
+description = "Shared Quarto/reveal.js templates and plotting styles for my CERN, FCC and YCC talks"
 readme = "README.md"
 authors = [
     { name = "Hermann Pommerenke", email = "dev@pommerenke.ch" }

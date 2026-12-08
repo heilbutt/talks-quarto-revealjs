@@ -1,9 +1,11 @@
 -- Shared filter of the talk formats.
 --
 --  * builds the footer bar (logo | author | event | date | slide number) from the
---    document metadata; talk.js places it on the slides
+--    document metadata, and the logo in the corner of the slides of a format that has one;
+--    talk.js places them on the slides
 --  * provides the logo and author fields used by the title slide partial
---  * gives section slides (level-1 headings) the accent colour of the theme as background
+--  * gives section slides (level-1 headings) the accent colour of the theme as background,
+--    unless the format leaves them plain
 --  * marks slides with the title of their section (eyebrow) and gathers their sources
 --  * ships the Inter font and talk.js with the rendered deck
 
@@ -71,8 +73,10 @@ end
 -- order of their numbers; numbered only when there are several
 local function institute_list(meta)
     local list = {}
-    if meta.institute then
-        for _, name in ipairs(items(meta.institute)) do list[#list + 1] = { name = html(name) } end
+    if meta.institute and stringify(meta.institute) ~= '' then
+        for _, name in ipairs(items(meta.institute)) do
+            if stringify(name) ~= '' then list[#list + 1] = { name = html(name) } end
+        end
         return list, false
     end
     for _, affiliation in ipairs(meta['by-affiliation'] or {}) do
@@ -133,9 +137,27 @@ local function logos(value)
     return table.concat(out)
 end
 
-local function footer_item(class, content)
+-- an optional part of the footer and the corner logo: nothing without content
+local function element(tag, class, content)
     if content == nil or content == '' then return '' end
-    return '<span class="talk-footer-item talk-footer-' .. class .. '">' .. content .. '</span>'
+    return '<' .. tag .. ' class="' .. class .. '">' .. content .. '</' .. tag .. '>'
+end
+
+local function footer_item(class, content)
+    return element('span', 'talk-footer-item talk-footer-' .. class, content)
+end
+
+-- an optional front-matter field as HTML: nil when it is left out or empty
+local function optional(value)
+    if value == nil or stringify(value) == '' then return nil end
+    return html(value)
+end
+
+-- title-on-accent of the brand: the title and section slides are on the accent colour unless
+-- the format says false
+local function on_accent(meta)
+    local value = (meta['talk-brand'] or {})['title-on-accent']
+    return not (value == false or value ~= nil and stringify(value) == 'false')
 end
 
 local function Meta(meta)
@@ -152,17 +174,24 @@ local function Meta(meta)
         meta['talk-authors-size'] = 'talk-authors-many'
     end
     meta['talk-title-logo'] = pandoc.RawInline('html', logos(brand['title-logo']))
+    if on_accent(meta) then meta['talk-title-on-accent'] = true end
+    -- optional fields that are left empty count as left out, for the title slide as well
+    for _, key in ipairs({ 'subtitle', 'event' }) do
+        if meta[key] ~= nil and stringify(meta[key]) == '' then meta[key] = nil end
+    end
 
-    local short_author = meta['short-author'] and html(meta['short-author']) or footer_authors(authors)
-    local footer = '<template id="talk-footer"><div class="talk-footer">'
-    .. '<span class="talk-footer-logo">' .. logos(brand['logo']) .. '</span>'
-    .. '<span class="talk-footer-logo talk-footer-logo-on-light">' .. logos(brand['logo-on-light']) .. '</span>'
-    .. footer_item('author', short_author)
-    .. footer_item('event', html(meta['short-event'] or meta['event']))
+    -- what talk.js puts on every slide: the footer bar and, if the format has one, the corner logo
+    local furniture = '<template id="talk-furniture"><div class="talk-footer">'
+    .. element('span', 'talk-footer-logo', logos(brand['logo']))
+    .. element('span', 'talk-footer-logo talk-footer-logo-on-light', logos(brand['logo-on-light']))
+    .. footer_item('author', optional(meta['short-author']) or footer_authors(authors))
+    .. footer_item('event', optional(meta['short-event']) or optional(meta['event']))
     .. footer_item('date', html(meta['date']))
     .. '<span class="talk-footer-number"></span>'
-    .. '</div></template>'
-    quarto.doc.include_text('after-body', footer)
+    .. '</div>'
+    .. element('div', 'talk-slide-logo', logos(brand['slide-logo']))
+    .. '</template>'
+    quarto.doc.include_text('after-body', furniture)
     
     quarto.doc.add_html_dependency({
         name = 'talk-inter',
@@ -203,16 +232,22 @@ local function has_background(header)
 end
 
 -- A level-1 heading is a section slide on the accent colour, unless it sets a background of its
--- own. The colour stays a CSS variable, reveal reads the computed colour to mark the slide as dark.
+-- own or the format leaves these slides plain (title-on-accent: false). The colour stays a CSS
+-- variable, reveal reads the computed colour to mark the slide as dark.
 -- Every level-2 slide after it carries the section title in data-talk-eyebrow, which base.scss
 -- shows above the headline. Slides before the first section get an empty one, which keeps the
 -- line, so headlines stay put; a deck without sections gets none.
+-- In a format with a logo in the corner of the slides, the level-2 slides are marked
+-- (.talk-beside-logo) for base.scss to keep eyebrow and headline clear of it.
 local function sections(doc)
-    local has_sections = false
+    local has_sections, accent = false, on_accent(doc.meta)
+    local beside_logo = (doc.meta['talk-brand'] or {})['slide-logo'] ~= nil
     for _, block in ipairs(doc.blocks) do
         if block.t == 'Header' and block.level == 1 then
             has_sections = true
-            if not has_background(block) then block.attributes['background-color'] = 'var(--talk-accent)' end
+            if accent and not has_background(block) then block.attributes['background-color'] = 'var(--talk-accent)' end
+        elseif block.t == 'Header' and block.level == 2 and beside_logo then
+            block.classes:insert('talk-beside-logo')
         end
     end
     local value = doc.meta['section-eyebrow']

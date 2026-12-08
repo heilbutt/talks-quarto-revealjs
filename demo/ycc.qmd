@@ -1,0 +1,20 @@
+---
+title: "Potato budget of the galley"
+subtitle: "Style gallery of the `talk-revealjs+ycc` format"   # optional
+author: Hermann Pommerenke
+short-author: H. Pommerenke                                 # optional, footer
+institute: Yachting Club CERN                               # optional, title slide
+event: "International Potato Appreciation Regatta 2027"     # optional, title slide and footer
+short-event: "IPAR 2027"                                    # optional, footer instead of event
+date: 2027-06-14
+format: talk-revealjs+ycc
+---
+
+```{python}
+#| include: false
+import talktools
+
+talktools.use()  # the style of the format above
+```
+
+{{< include _content.qmd >}}

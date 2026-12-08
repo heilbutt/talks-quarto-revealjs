@@ -65,8 +65,8 @@ $code-bg: $talk-surface !default;
 $code-color: $talk-fg !default;
 $table-border-color: $talk-rule !default;
 
-// slide backgrounds other than the theme's: the title and section slides on the accent colour,
-// and custom ones. Quarto's own text, link and code colours for them are not tied to the theme.
+// slide backgrounds other than the theme's: the title and section slides on the accent colour
+// (not in a format with title-on-accent: false), and custom ones. Quarto's own text, link and code colours for them are not tied to the theme.
 $dark-bg-text-color: $talk-on-accent !default;
 $dark-bg-link-color: $talk-on-accent !default; // like the text, told apart by the underline
 $dark-bg-code-color: $code-color !default; // code blocks keep their surface, inline code see rules
@@ -76,7 +76,8 @@ $light-bg-code-color: $code-color !default;
 
 /*-- scss:rules --*/
 
-// background of the title and section slides, set by title-slide.html and talk.lua
+// background of the title and section slides, set by title-slide.html and talk.lua unless the
+// format leaves them on the slide background (title-on-accent: false in _extension.yml)
 :root {
     --talk-accent: #{$talk-accent};
 }
@@ -317,7 +318,8 @@ html.reveal-print .reveal .slides .pdf-page {
 
 // --- title slide ---
 
-// on the accent colour (background in title-slide.html, which makes it a dark slide for reveal);
+// on the accent colour (background in title-slide.html, which makes it a dark slide for reveal)
+// or, with title-on-accent: false, on the slide background like any other slide;
 // no footer, so the bottom margin matches the top one
 .reveal .slides section.talk-title {
     --talk-margin-bottom: #{$talk-margin-top};
@@ -505,6 +507,65 @@ $talk-eyebrow-gap: 12px !default; // eyebrow to headline
     display: block !important;
 }
 
+// --- slide logo (built by talk.lua for a format with a slide-logo, placed by talk.js) ---
+
+// In the top right corner of every slide but the title slide, half way into the page margins;
+// a slide drops it with {logo="false"}. It ends just above the first line of content below a
+// one-line headline. talk.lua marks the slides with a headline (.talk-beside-logo), whose
+// eyebrow and headline keep clear of the logo, also where it is dropped, so that headlines
+// do not move between slides.
+$talk-slide-logo-height: 0.15 * $talk-page-height !default; // 135px
+$talk-slide-logo-width: $talk-slide-logo-height !default; // of the image at that height, a roundel
+$talk-slide-logo-top: 0.5 * $talk-margin-top !default;
+$talk-slide-logo-right: 0.5 * $talk-margin-x !default;
+$talk-slide-logo-gap: 24px !default; // headline to logo
+// what the logo takes of the content width, with the gap
+$talk-slide-logo-clearance: $talk-slide-logo-width + $talk-slide-logo-right - $talk-margin-x + $talk-slide-logo-gap; // 119px
+
+.reveal .talk-slide-logo {
+    position: absolute;
+    top: $talk-slide-logo-top;
+    right: $talk-slide-logo-right;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    line-height: 0;
+    pointer-events: none;
+    z-index: 20;
+
+    &[hidden] {
+        display: none;
+    }
+
+    img {
+        height: $talk-slide-logo-height;
+        width: auto;
+        margin: 0;
+        max-width: none;
+        max-height: none;
+    }
+}
+
+.reveal.overview .talk-slide-logo {
+    display: none;
+}
+
+.reveal .slides section.talk-beside-logo {
+    > h2 {
+        padding-right: $talk-slide-logo-clearance;
+    }
+
+    &[data-talk-eyebrow]::before {
+        margin-right: $talk-slide-logo-clearance;
+    }
+
+    // without eyebrow the headline takes its place below the line of the eyebrow all the same,
+    // or the content would start beside the logo
+    &:not([data-talk-eyebrow]) > h2 {
+        margin-top: $talk-eyebrow-line + $talk-eyebrow-gap;
+    }
+}
+
 // --- sources (div.talk-sources, gathered at the end of the slide by talk.lua) ---
 
 // one line at the bottom of the content area, just above the footer bar; the slide
@@ -560,7 +621,8 @@ $talk-source-bottom: $talk-footer-height + $talk-source-gap; // 68px
 
 // --- footer bar (built by talk.lua, placed by talk.js) ---
 
-// The bar spans the bottom edge of the page in the accent colour, with white logos and text.
+// The bar spans the bottom edge of the page in the accent colour, with white logos (if the
+// format has footer logos) and text.
 // A slide with a background colour of its own passes it on to the bar (talk.js); on a light
 // one (.on-light) the text is dark and the logos are the coloured ones.
 // It lies on the bottom edge of its parent, which is as large as the page: on screen the slides

@@ -24,6 +24,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "pytest>=9.2.0",
     "ruff>=0.17.5",
     "ty>=1.4.0",
 ]
@@ -57,9 +58,17 @@ select = [
     "RET",   # flake8-return
     "PTH",   # prefer pathlib over os.path
     "PERF",  # performance anti-patterns
+    "PT",    # pytest style
     "FURB",  # refurb
     "NPY",   # numpy
     "RUF",   # ruff-specific
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-m", "not build", "--strict-markers"]
+markers = [
+    "build: slow end-to-end `talk build` of a demo deck, needs Quarto; run with `pytest -m build`",
 ]
 
 [tool.ty.src]

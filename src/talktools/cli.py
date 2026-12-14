@@ -33,10 +33,20 @@ BROWSERS = (
     'microsoft-edge',
 )
 
-# when browser opens a deck, it loads: the files of these attributes,
-# and in scripts and styles the URLs of CSS url() and @import and of module imports
+# when browser opens a deck, it loads: the files of these attributes and of srcset lists,
+# and in scripts, styles and style attributes the URLs of CSS url() and @import and of module imports
 ATTRIBUTES = ('src', 'data-src', 'poster', 'data-background-image', 'data-background-video', 'data-background-iframe')
+TAG_ATTRIBUTES = (
+    ('link', 'href'),
+    ('object', 'data'),
+    # SVG
+    ('image', 'href'),
+    ('image', 'xlink:href'),
+    ('use', 'href'),
+    ('use', 'xlink:href'),
+)
 IMPORTS = re.compile(r"""(?:url\(\s*["']?|@import\s+["']?|\bimport\b[^"';]{0,200}?["'])(https?://[^"')\s]+)""")
+SRCSET_URL = re.compile(r'[\s,]*(\S+)')
 
 # cells run in the Python of `talk`, also when it is started without `uv run`
 ENV = {'QUARTO_PYTHON': sys.executable, **os.environ}
@@ -70,17 +80,38 @@ def find_browser() -> str:
     fail('no Chromium-based browser found for the PDF export, set TALK_BROWSER to its executable or pass --no-pdf')
 
 
+def srcset_urls(srcset: str) -> list[str]:
+    """URLs of a srcset list, e.g. `a.png 1x, b.png 2x`. As in the HTML spec, a URL runs to the next whitespace
+    (commas included, as in data: URLs) less trailing commas, which end its candidate; else its descriptors do."""
+    urls = []
+    position = 0
+    while match := SRCSET_URL.match(srcset, position):
+        url, position = match[1], match.end()
+        if url.endswith(','):
+            url = url.rstrip(',')
+        else:
+            comma = srcset.find(',', position)
+            position = len(srcset) if comma < 0 else comma
+        if url:
+            urls.append(url)
+    return urls
+
+
 class References(HTMLParser):
     def __init__(self):
         super().__init__()
         self.found = set()
 
     def handle_starttag(self, tag, attrs):
-        self.found.update(
-            value
-            for key, value in attrs
-            if value and (key in ATTRIBUTES or (tag, key) in (('link', 'href'), ('object', 'data')))
-        )
+        for key, value in attrs:
+            if not value:
+                continue
+            if key in ATTRIBUTES or (tag, key) in TAG_ATTRIBUTES:
+                self.found.add(value)
+            elif key == 'srcset':
+                self.found.update(srcset_urls(value))
+            elif key == 'style':
+                self.found.update(IMPORTS.findall(value))
 
     def handle_data(self, data):
         if self.lasttag in ('script', 'style'):

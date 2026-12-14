@@ -100,7 +100,7 @@ format: talk-revealjs+fcc                                   # talk-revealjs+cern
 - The footer bar shows logo (not `+ycc`), author, event (if there is one), date and slide number.
 - `+cern` format: title slide, section slides, and the footer bar are on the accent colour with white logos.
 - `+fcc` format is the same as `+cern` format plus the FCC logo (title slide and footer) and the ring on the title slide.
-- `+ycc` format (Yachting Club CERN) has the colours and layout of the `+cern` format, with white title and section slides for the red logo. The footer bar has no logo: the YCC logo is in the top right corner of every slide but the title slide, next to the headline.
+- `+ycc` format (Yachting Club CERN) has the colours and layout of the `+cern` format, with white title and section slides for the red logo. Footer bar has no logo. YCC logo is in the top right corner of every non-title slide.
 
 ### Several authors and affiliations
 
@@ -260,8 +260,19 @@ assets/
   logos/                        CERN, FCC and YCC logos
   mathjax/                      MathJax 3 single-file build (Apache 2.0)
 src/talktools/                  plotting styles (matplotlib, plotly), and `talk` command
+tests/                          pytest suite for talktools
 talks/<date>-<name>/            one directory per talk with its index.qmd, git-ignored
 demo/                           style gallery
+```
+
+### Development
+
+```bash
+uv run pytest                   # unit tests, a few seconds
+uv run pytest -m build          # only the end-to-end build of a throwaway talk (slow, needs Quarto); PDF only with TALK_BROWSER set
+uv run ruff check               # lint
+uv run ruff format              # format
+uv run ty check                 # type check
 ```
 
 ## Offline support
@@ -269,7 +280,7 @@ demo/                           style gallery
 - Fonts, logos and MathJax are local.
 - Formulas are typeset by the bundled MathJax 3 (`assets/mathjax/`, SVG output) through `math.lua`. Setting `html-math-method` in the front matter switches to Quarto's rendering of that method; `mathjax` and `katex` then load from a CDN when the deck opens, and only `mathml` works offline.
 - Quarto's own plotly output loads plotly.js, MathJax, require.js and jQuery from CDNs. `talktools.use()` replaces it in cells by output that carries plotly.js along (`src/talktools/_plotly.py`). Other HTML output of a cell (e.g. pandas table, widgets) still makes Quarto add require.js and jQuery from a CDN.
-- `talk build` warns if the deck is not standalone and lists what it loads from a CDN: scripts, stylesheets, images, frames, media, slide backgrounds, CSS fonts and imports.
+- `talk build` warns if the deck is not standalone and lists what it loads from a CDN: scripts, stylesheets, images (also `srcset` and SVG `<image>`/`<use>`), frames, media, slide backgrounds, CSS fonts and imports (also in `style` attributes).
     - Single HTML: Quarto embeds remote resources during the render, so only what it could not embed is listed (e.g. a background video is never embedded).
     - `--folder` and `--zip`: all remote resources and files outside the folder are listed.
     - Not seen: what a script loads once the deck is open (e.g. Quarto's MathJax and KaTeX, plotly map tiles).

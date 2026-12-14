@@ -1,9 +1,9 @@
 """Colours of the talk formats.
 
 A style is named like the format it belongs to: `cern` for `talk-revealjs+cern`, `fcc` for
-`talk-revealjs+fcc`, `ycc` for `talk-revealjs+ycc` (see `_extensions/talk/_extension.yml`). The ink colours mirror the tokens in
-`_extensions/talk/theme.scss`, change them in both places. The `cycle` is the categorical colour
-order for plots.
+`talk-revealjs+fcc`, `ycc` for `talk-revealjs+ycc` (see `_extensions/talk/_extension.yml`).
+The ink colours mirror the tokens in `_extensions/talk/theme.scss`, change them in both places.
+The `cycle` is the categorical colour order for plots.
 """
 
 import json

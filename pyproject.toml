@@ -24,8 +24,8 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "pyrefly>=1.5.0",
     "ruff>=0.17.5",
+    "ty>=1.4.0",
 ]
 
 # Quarto itself, which also brings Jupyter for the {python} cells. For a system Quarto
@@ -38,28 +38,33 @@ quarto = [
 default-groups = ["dev", "quarto"]
 
 [tool.ruff]
-line-length = 160
+line-length = 120
 
 [tool.ruff.format]
 quote-style = "single"
 
 [tool.ruff.lint]
 select = [
-    "E",    # pycodestyle errors
-    "W",    # pycodestyle warnings
-    "F",    # pyflakes
-    "I",    # import sorting
-    "UP",   # pyupgrade
-    "B",    # flake8-bugbear
-    "SIM",  # flake8-simplify
-    "C4",   # flake8-comprehensions
-    "PT",   # pytest style
-    "NPY",  # numpy
-    "RUF",  # ruff-specific
+    "E",     # pycodestyle errors
+    "W",     # pycodestyle warnings
+    "F",     # pyflakes
+    "I",     # import sorting
+    "UP",    # pyupgrade
+    "B",     # flake8-bugbear
+    "SIM",   # flake8-simplify
+    "C4",    # flake8-comprehensions
+    "PIE",   # flake8-pie
+    "RET",   # flake8-return
+    "PTH",   # prefer pathlib over os.path
+    "PERF",  # performance anti-patterns
+    "FURB",  # refurb
+    "NPY",   # numpy
+    "RUF",   # ruff-specific
 ]
 
-[tool.pyrefly]
-project-includes = [
-    "**/*.py*",
+[tool.ty.src]
+include = [
+    "**/*.py",
+    "**/*.pyi",
     "**/*.ipynb",
 ]

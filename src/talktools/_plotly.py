@@ -23,6 +23,7 @@ class OfflineRenderer(MimetypeRenderer):
 
     def activate(self):
         from IPython.display import display
+
         display(raw_html(f'<script>{get_plotlyjs()}</script>'), raw=True)
 
     def to_mimebundle(self, fig_dict):
@@ -49,10 +50,19 @@ def template(name: str | None = None) -> dict:
     layout = {
         'colorway': p.cycle,
         'font': {'family': FONT, 'size': 18, 'color': p.fg},
-        'title': {'font': {'size': 20, 'weight': 'bold'}, 'x': 0, 'xref': 'paper', 'y': 1, 'yref': 'paper', 'yanchor': 'bottom', 'pad': {'b': 16}},
+        'title': {
+            'font': {'size': 20, 'weight': 'bold'},
+            'x': 0,
+            'xref': 'paper',
+            'y': 1,
+            'yref': 'paper',
+            'yanchor': 'bottom',
+            'pad': {'b': 16},
+        },
         'paper_bgcolor': TRANSPARENT,
         'plot_bgcolor': TRANSPARENT,
-        # the default size of the matplotlib figures; a fixed size also keeps plotly from sizing a figure on a hidden slide to nothing
+        # the default size of the matplotlib figures;
+        # a fixed size also keeps plotly from sizing a figure on a hidden slide to nothing
         'width': width,
         'height': height,
         'margin': {'l': 10, 'r': 30, 't': 60, 'b': 10},  # room for the last tick label

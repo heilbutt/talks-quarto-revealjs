@@ -20,7 +20,8 @@ document.querySelectorAll('.reveal .slides .pdf-page').length > 0
   && document.fonts.status === 'loaded'
   && Array.from(document.images).every((image) => image.complete)
   && (window.MathJax === undefined || window.talkMathReady === true)
-  && Array.from(document.querySelectorAll('.plotly-graph-div')).every((plot) => plot._fullLayout && plot._promises.length === 0)
+  && Array.from(document.querySelectorAll('.plotly-graph-div'))
+    .every((plot) => plot._fullLayout && plot._promises.length === 0)
 """
 
 
@@ -71,7 +72,14 @@ def _page_target(port: int):
 def print_pdf(browser: str, html: Path, pdf: Path, timeout: float = 90) -> None:
     with tempfile.TemporaryDirectory() as profile:
         # a throwaway profile keeps this instance separate from a browser that is already running
-        command = [browser, '--headless', '--disable-gpu', '--remote-debugging-port=0', f'--user-data-dir={profile}', 'about:blank']
+        command = [
+            browser,
+            '--headless',
+            '--disable-gpu',
+            '--remote-debugging-port=0',
+            f'--user-data-dir={profile}',
+            'about:blank',
+        ]
         process = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
         try:
@@ -80,7 +88,9 @@ def print_pdf(browser: str, html: Path, pdf: Path, timeout: float = 90) -> None:
             session.call('Page.enable')
             session.call('Page.navigate', url=f'{html.as_uri()}?print-pdf')
             _wait(lambda: session.evaluate(READY), timeout, 'the print layout')
-            result = session.call('Page.printToPDF', printBackground=True, preferCSSPageSize=True, displayHeaderFooter=False)
+            result = session.call(
+                'Page.printToPDF', printBackground=True, preferCSSPageSize=True, displayHeaderFooter=False
+            )
             pdf.write_bytes(base64.b64decode(result['data']))
         finally:
             process.terminate()

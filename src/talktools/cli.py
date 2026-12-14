@@ -15,6 +15,7 @@ import tempfile
 import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import NoReturn
 from urllib.parse import unquote, urlsplit
 
 from talktools._pdf import print_pdf
@@ -41,7 +42,7 @@ IMPORTS = re.compile(r"""(?:url\(\s*["']?|@import\s+["']?|\bimport\b[^"';]{0,200
 ENV = {'QUARTO_PYTHON': sys.executable, **os.environ}
 
 
-def fail(message: str):
+def fail(message: str) -> NoReturn:
     sys.exit(f'talk: {message}')
 
 
@@ -75,7 +76,11 @@ class References(HTMLParser):
         self.found = set()
 
     def handle_starttag(self, tag, attrs):
-        self.found.update(value for key, value in attrs if value and (key in ATTRIBUTES or (tag, key) in (('link', 'href'), ('object', 'data'))))
+        self.found.update(
+            value
+            for key, value in attrs
+            if value and (key in ATTRIBUTES or (tag, key) in (('link', 'href'), ('object', 'data')))
+        )
 
     def handle_data(self, data):
         if self.lasttag in ('script', 'style'):
@@ -125,7 +130,9 @@ def cmd_build(args: argparse.Namespace, quarto_args: list[str]) -> None:
         fail(f'{folder} is in the way, it is not the output of an earlier `talk build --folder`')
 
     def quarto_render(*options: str) -> None:
-        result = subprocess.run(quarto_command('render', qmd.name, *options, *quarto_args), cwd=qmd.parent, env=ENV, check=False)
+        result = subprocess.run(
+            quarto_command('render', qmd.name, *options, *quarto_args), cwd=qmd.parent, env=ENV, check=False
+        )
         if result.returncode != 0:
             sys.exit(result.returncode)
 
@@ -167,8 +174,8 @@ def cmd_build(args: argparse.Namespace, quarto_args: list[str]) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog='talk',
-        description='Live preview and final build of a talk, run in the directory of the talk. <name> is the name of that directory '
-        'for index.qmd, else the name of the source file.',
+        description='Live preview and final build of a talk, run in the directory of the talk. '
+        '<name> is the name of that directory for index.qmd, else the name of the source file.',
         epilog='Options after `--` go to Quarto, e.g. `talk preview -- --port 4000 --no-browser`.',
     )
     commands = parser.add_subparsers(dest='command', required=True)
@@ -178,7 +185,11 @@ def main() -> None:
 
     build = commands.add_parser('build', help='build a single <name>.html with all resources embedded, and <name>.pdf')
     form = build.add_mutually_exclusive_group()
-    form.add_argument('--folder', action='store_true', help='instead of the single HTML, write a folder <name>/ with the HTML and its resources')
+    form.add_argument(
+        '--folder',
+        action='store_true',
+        help='instead of the single HTML, write a folder <name>/ with the HTML and its resources',
+    )
     form.add_argument('--zip', action='store_true', help='instead of the single HTML, write that folder as <name>.zip')
     build.add_argument('--no-pdf', dest='pdf', action='store_false', help='skip the PDF')
     build.set_defaults(run=cmd_build)

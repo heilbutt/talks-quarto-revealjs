@@ -14,7 +14,9 @@ def _find_root() -> Path:
     for parent in Path(__file__).resolve().parents:
         if (parent / '_quarto.yml').exists():
             return parent
-    raise RuntimeError('talktools must be installed in editable mode from the talks repository (automatically with `uv sync`)')
+    raise RuntimeError(
+        'talktools must be installed in editable mode from the talks repository (automatically with `uv sync`)'
+    )
 
 
 FONT_DIR = _find_root() / 'assets' / 'fonts' / 'inter'
@@ -55,7 +57,8 @@ def style(name: str | None = None) -> dict:
             'ytick.labelcolor': p.fg,
             'grid.color': p.rule,
             'figure.facecolor': p.bg,
-            # the figure colour shows through; transparent also where savefig(transparent=True) does not apply (inline backend)
+            # the figure colour shows through;
+            # transparent also where savefig(transparent=True) does not apply (inline backend)
             'axes.facecolor': 'none',
             'savefig.facecolor': p.bg,
             'legend.labelcolor': p.fg,

@@ -4,7 +4,8 @@ Example:
 
     import talktools
 
-    talktools.use()  # matplotlib and plotly defaults in the style of the talk; in a script use('cern'), use('fcc') or use('ycc')
+    # matplotlib and plotly defaults in the style of the talk; in a script use('cern'), use('fcc') or use('ycc')
+    talktools.use()
     fig, ax = plt.subplots(figsize=talktools.figsize(0.6, 0.55))
     ...
     talktools.save(fig, 'figures/potatoes')  # -> figures/potatoes.svg, or let a {python} cell show it
@@ -32,6 +33,7 @@ def use(name: str | None = None) -> Palette:
     if cell:
         # figures as talktools.save() writes them. inline backend would crop and fill in the figure color
         from matplotlib_inline.backend_inline import set_matplotlib_formats
+
         set_matplotlib_formats('svg', bbox_inches=None, facecolor='none')
     use_plotly(name, offline=cell)
     return palette(name)
